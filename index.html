@@ -34,10 +34,11 @@ svg{display:block;flex:none}
 .cr:hover{color:var(--ink);text-decoration:underline}
 .cr[aria-current]{color:var(--ink);font-weight:500}
 .sep{color:var(--ink2)}
-.cx{animation:cx .42s var(--ease-io) both}
+.cx{animation:cx var(--push-dur) var(--push-ease) both}
+.bc .out{pointer-events:none}
 .cyd{animation:cyd .42s var(--ease-io) both}
 .cyu{animation:cyu .42s var(--ease-io) both}
-@keyframes cx{from{transform:translateX(24px);opacity:0}}
+@keyframes cx{from{transform:translateX(var(--push-distance));opacity:0}}
 @keyframes cyd{from{transform:translateY(14px);opacity:0}}
 @keyframes cyu{from{transform:translateY(-14px);opacity:0}}
 .mapb{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink2);font-size:13px;flex:none}
@@ -392,8 +393,25 @@ function crumbs(kind,dy){
   else if(a.scoped){L.push({t:a.name,c:'0'});if(s.x>=1)L.push({t:s.scope,c:'p'},{t:a.nav[s.y].t,c:'1'})}
   else L.push({t:a.name,c:'p'},{t:a.nav[s.y].t,c:'1'});
   for(let k=2;k<=s.x;k++)L.push({t:s.path[k],c:String(k)});
-  bc.innerHTML=L.map((c,i)=>{const an=(kind==='X+'||kind==='P')&&i>=crumbN?'cx':(kind==='Y'||kind==='XY')&&c.c==='1'?(dy>0?'cyd':'cyu'):'';return `${i?'<span class="sep" aria-hidden="true">/</span>':''}<button type="button" class="cr ${an}" data-c="${c.c}"${i===L.length-1?' aria-current="page"':''}>${esc(c.t)}</button>`}).join('');
+  bc.querySelectorAll('.out').forEach(e=>e.remove());
+  /* X back: the trail keeps its first crumbs; the dropped ones leave the way the old screen does, drifting right and fading */
+  if(kind==='X-'&&crumbN>L.length){
+    const btns=[...bc.querySelectorAll('.cr')];
+    if(btns.length===crumbN&&L.every((c,i)=>btns[i].dataset.c===c.c&&btns[i].textContent===c.t)){
+      btns.forEach(b=>b.removeAttribute('aria-current'));btns[L.length-1].setAttribute('aria-current','page');
+      for(let e=btns[L.length-1].nextElementSibling;e;e=e.nextElementSibling){
+        e.classList.add('out');e.setAttribute('aria-hidden','true');e.tabIndex=-1;
+        if(RM)continue;
+        e.animate([{transform:'none',opacity:1},{transform:`translateX(${PUSH.drift}px)`,opacity:0}],{duration:PUSH.dur,easing:PUSH.ease,fill:'forwards'}).onfinish=function(){this.effect.target.remove()};
+      }
+      if(RM)bc.querySelectorAll('.out').forEach(e=>e.remove());
+      crumbN=L.length;return;
+    }
+  }
+  /* X deeper and app switches: new crumbs and their separators push in from the right, like the new screen */
+  bc.innerHTML=L.map((c,i)=>{const an=(kind==='X+'||kind==='P')&&i>=crumbN?'cx':(kind==='Y'||kind==='XY')&&c.c==='1'?(dy>0?'cyd':'cyu'):'';return `${i?`<span class="sep${an==='cx'?' cx':''}" aria-hidden="true">/</span>`:''}<button type="button" class="cr ${an}" data-c="${c.c}"${i===L.length-1?' aria-current="page"':''}>${esc(c.t)}</button>`}).join('');
   crumbN=L.length;bc.scrollLeft=bc.scrollWidth;
+  if(kind==='X+')setTimeout(()=>{bc.scrollLeft=bc.scrollWidth},PUSH.dur+20);
 }
 function buildMini(){const p=pl(),a=p.a,rh=p.rows>10?6:12,cols=p.maxX+1;mini.style.gridTemplateColumns=`repeat(${cols},16px)`;mini.style.gridTemplateRows=`repeat(${p.rows},${rh}px)`;
   mini.innerHTML=(a.root?`<i class="mc" data-k="0" style="grid-column:1;grid-row:1/span ${p.rows}"></i>`:'')+(a.nav||[]).map((n,y)=>[1,...(n.d||[]).map((_,i)=>i+2)].map(x=>`<i class="mc" data-k="${x},${y}" style="grid-column:${x+1};grid-row:${y+1}"></i>`).join('')).join('')}
