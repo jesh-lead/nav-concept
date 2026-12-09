@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. A small map shows the X, Y and Z position.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -214,7 +214,7 @@ h1{font-size:28px;line-height:36px}
     <button class="ib" id="grid" type="button" aria-label="Apps" aria-expanded="false" aria-controls="am"></button>
     <button class="ib" id="tog" type="button" aria-label="Show or hide the left nav" aria-pressed="false"></button>
     <nav class="bc" id="bc" aria-label="Breadcrumb"></nav>
-    <button class="mapb" id="mapT" type="button" aria-pressed="true">Map</button>
+    <button class="mapb" id="mapT" type="button" aria-pressed="false">Map</button>
     <span class="search" aria-hidden="true"><i id="isearch"></i><span>Search</span><kbd>⌘K</kbd></span>
     <span class="tbi" id="ihelp" aria-hidden="true"></span>
     <span class="tbi" id="ibell" aria-hidden="true"></span>
@@ -223,7 +223,7 @@ h1{font-size:28px;line-height:36px}
   <div class="stage" id="stage"><div class="edge" id="edge" aria-hidden="true"></div></div>
 </div>
 <div class="am" id="am" role="menu" aria-label="Apps"></div>
-<aside class="hud" id="hud" aria-live="polite">
+<aside class="hud" id="hud" aria-live="polite" hidden>
   <div class="co" id="co"></div>
   <div class="mv" id="mv"></div>
   <div class="lay"><div id="L2" class="z2"><i></i>Z 2 · dialogs and errors, over a scrim</div><div id="L1"><i></i>Z 1 · left nav, glass</div><div id="L0" class="lit"><i></i>Z 0 · screens</div></div>
@@ -301,7 +301,7 @@ const Z={
 'sanc:Case':[{a:'Close case',t:l=>`Close ${l}?`,b:'The case closes with its notes. It can be reopened by a reviewer.',r:['No match','Reported','Duplicate'],c:'Close case',after:'Closed',m:l=>`${l} closed`,u:RV('Reopen case',l=>`Reopen ${l}?`,'The case reopens with its notes.','Reopen case',l=>`${l} reopened`)}]};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=28;
-let W=0,H=0,cur='programs',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null,zct=0;
+let W=0,H=0,cur='home',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null,zct=0;
 const closeMs=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--modal-close-dur'))||150;
 const RS=getComputedStyle(document.documentElement),PUSH={dur:parseFloat(RS.getPropertyValue('--push-dur'))||300,dist:parseFloat(RS.getPropertyValue('--push-distance'))||40,drift:parseFloat(RS.getPropertyValue('--push-drift'))||16,ease:RS.getPropertyValue('--push-ease').trim()||'cubic-bezier(0.22,1,0.36,1)'};
 const S={};APPS.forEach(a=>{if(a.id)S[a.id]={x:a.root?0:1,y:0,path:[],stat:{},done:{}}});
@@ -526,7 +526,7 @@ const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;for(co
 ro.observe(stage);
 for(const id in PL){inertAll(id);navState(id)}
 PL[cur].el.classList.add('on');PL[cur].el.inert=false;
-buildMini();ui('init','You are on the Programs list. It has no left nav. Pick a program to go deeper on X, and the left nav slides in.');
+buildMini();ui('init','You are on Home. It has no left nav. Open the grid menu to switch apps; each app is its own plane.');
 }
 </script>
 </body>
