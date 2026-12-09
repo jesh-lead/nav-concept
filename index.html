@@ -137,11 +137,16 @@ button.tr:hover{background:var(--tint)}
 .f>span:first-child{font-size:12px;line-height:16px;color:var(--ink3)}
 .box{height:40px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;background:#fff}
 h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
-.z{position:fixed;inset:0;z-index:50;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s linear .22s}
-.z.on{opacity:1;visibility:visible;transition-delay:0s}
+.z{position:fixed;inset:0;z-index:50;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity var(--modal-close-dur) var(--modal-ease),visibility 0s linear var(--modal-close-dur)}
+.z.on{opacity:1;visibility:visible;transition:opacity var(--modal-open-dur) var(--modal-ease),visibility 0s}
 .scrim{position:absolute;inset:0;background:rgba(27,28,53,.42)}
-.dlg{position:relative;width:min(440px,calc(100% - 32px));display:grid;gap:12px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 64px rgba(27,28,53,.28);transform:translateY(24px) scale(.92);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.z.on .dlg{transform:none}
+.dlg{position:relative;width:min(440px,calc(100% - 32px));display:grid;gap:12px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 64px rgba(27,28,53,.28)}
+/* Modal open/close, from transitions.dev: the Z 2 dialog scales up from center on open and dips on close */
+:root{--modal-open-dur:250ms;--modal-close-dur:150ms;--modal-scale:.96;--modal-scale-close:.96;--modal-ease:cubic-bezier(.22,1,.36,1)}
+.t-modal{transform-origin:center;transform:scale(var(--modal-scale));opacity:0;pointer-events:none;transition:transform var(--modal-open-dur) var(--modal-ease),opacity var(--modal-open-dur) var(--modal-ease);will-change:transform,opacity}
+.t-modal.is-open{transform:scale(1);opacity:1;pointer-events:auto}
+.t-modal.is-closing{transform:scale(var(--modal-scale-close));opacity:0;pointer-events:none;transition:transform var(--modal-close-dur) var(--modal-ease),opacity var(--modal-close-dur) var(--modal-ease)}
+@media (prefers-reduced-motion:reduce){.t-modal{transition:none!important}}
 .dlg h3{margin:0;font-size:20px;line-height:28px;font-weight:600}
 .dlg p{margin:0;color:var(--ink2)}
 .eic{width:40px;height:40px;border-radius:50%;background:var(--rs);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:18px}
@@ -220,7 +225,7 @@ h1{font-size:28px;line-height:36px}
 </aside>
 <div class="z" id="z" role="dialog" aria-modal="true" aria-labelledby="zt">
   <div class="scrim"></div>
-  <div class="dlg" id="zd">
+  <div class="dlg t-modal" id="zd">
     <div class="eic" id="zi" hidden>!</div>
     <h3 id="zt"></h3>
     <p id="zb"></p>
@@ -287,7 +292,8 @@ const Z={
 'sanc:Case':[{a:'Close case',t:l=>`Close ${l}?`,b:'The case closes with its notes. It can be reopened by a reviewer.',r:['No match','Reported','Duplicate'],c:'Close case',after:'Closed',m:l=>`${l} closed`}]};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=28;
-let W=0,H=0,cur='programs',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null;
+let W=0,H=0,cur='programs',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null,zct=0;
+const closeMs=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--modal-close-dur'))||150;
 const S={};APPS.forEach(a=>{if(a.id)S[a.id]={x:a.root?0:1,y:0,path:[],stat:{},done:{}}});
 S.programs.scope=PROGS[0][0];S.programs.ini=PROGS[0][4];
 const stage=$('stage'),bc=$('bc'),hud=$('hud'),mini=$('mini');
@@ -386,12 +392,14 @@ function openZ(key,i){
   $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
   const sel=$('zs');$('zr').hidden=!z.r;sel.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
   $('zc').className='btn '+(z.err||z.pri?'pri':'dan');$('zc').disabled=!!z.r;
+  clearTimeout(zct);$('zd').classList.remove('is-closing');$('zd').classList.add('is-open');
   $('z').classList.add('on');document.body.classList.add('zon');$('app').inert=true;
   ui('Z+',z.err?`The "${z.t(label)}" error`:`The ${z.a.toLowerCase()} confirmation`);
   setTimeout(()=>(z.r?sel:$('zx')).focus(),60);
 }
 function closeZ(ok){
   if(!zs)return;const{key,i,label}=zs,z=Z[key][i],s=st();zs=null;
+  const zd=$('zd');zd.classList.remove('is-open');zd.classList.add('is-closing');clearTimeout(zct);zct=setTimeout(()=>zd.classList.remove('is-closing'),closeMs);
   $('z').classList.remove('on');document.body.classList.remove('zon');$('app').inert=false;
   if(ok){if(z.after){s.done[label]=z.after;setChip(cellOf(cur),label);pl().el.querySelectorAll(`[data-go="${CSS.escape(label)}"] .st`).forEach(e=>e.outerHTML=stc(z.after))}toast(`${z.m(label)}. Sample only, nothing changed.`)}
   ui('Z-',ok?(z.err?'Tried again, back on the screen.':`${z.a} confirmed, back on the screen.`):'Dismissed, back on the screen.');
