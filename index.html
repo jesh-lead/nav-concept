@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens and moves up and down between sections, opening a row slides deeper to the right and grows the breadcrumb, and confirm and error dialogs rise to the top layer over a scrim. A small map shows the X, Y and Z position.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens and pushes the next section in from above or below, opening a row slides deeper to the right and grows the breadcrumb, a breadcrumb jump of two or more steps pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim. A small map shows the X, Y and Z position.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -16,7 +16,7 @@
    COLOUR shell values from the Figma file: #f7f9ff page, white surfaces, #e3e5f9 and #d8dbf5 lines, #1b1c35 ink, #55578d and #898dc4 secondary, #f0f4fe tint, #2255e0 blue; red only for destructive and error states
    TYPE Inter standing in for Lead Sans, at the shell's 36, 16, 14 and 12 px
    LAYOUT top bar; glass left nav floating over the screen plane; on phones the nav becomes a strip under the top bar */
-:root{color-scheme:light;--ease-io:ease-in-out;--bg:#f7f9ff;--line:#e3e5f9;--line2:#d8dbf5;--ink:#1b1c35;--ink2:#55578d;--ink3:#898dc4;--tint:#f0f4fe;--key:#eef0fb;--blue:#2255e0;--bt:#3f56ab;--bs:#eff3fe;--red:#c2334d;--rs:#fbecef;--ground:#e6e9fa}
+:root{color-scheme:light;--ease-io:ease-in-out;--push-dur:300ms;--push-distance:40px;--push-drift:16px;--push-ease:cubic-bezier(0.22,1,0.36,1);--bg:#f7f9ff;--line:#e3e5f9;--line2:#d8dbf5;--ink:#1b1c35;--ink2:#55578d;--ink3:#898dc4;--tint:#f0f4fe;--key:#eef0fb;--blue:#2255e0;--bt:#3f56ab;--bs:#eff3fe;--red:#c2334d;--rs:#fbecef;--ground:#e6e9fa}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -73,6 +73,7 @@ body.zon .stage{transform:scale(.99)}
 .plane.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .plane.gone{transform:scale(.92)}
 .vp{position:absolute;inset:0;overflow:clip}
+.vp.pushing .world{background:var(--bg)}
 .world{position:absolute;left:0;top:0;transition-property:transform;transition-timing-function:var(--ease-io);background-color:var(--ground);background-image:radial-gradient(#cdd2f0 1.1px,transparent 1.5px);background-size:22px 22px;will-change:transform}
 .cell{position:absolute;left:0;top:0;background:var(--bg);overflow:hidden}
 .cell.nv{--pl:var(--nw)}
@@ -294,6 +295,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=28;
 let W=0,H=0,cur='programs',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null,zct=0;
 const closeMs=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--modal-close-dur'))||150;
+const RS=getComputedStyle(document.documentElement),PUSH={dur:parseFloat(RS.getPropertyValue('--push-dur'))||300,dist:parseFloat(RS.getPropertyValue('--push-distance'))||40,drift:parseFloat(RS.getPropertyValue('--push-drift'))||16,ease:RS.getPropertyValue('--push-ease').trim()||'cubic-bezier(0.22,1,0.36,1)'};
 const S={};APPS.forEach(a=>{if(a.id)S[a.id]={x:a.root?0:1,y:0,path:[],stat:{},done:{}}});
 S.programs.scope=PROGS[0][0];S.programs.ini=PROGS[0][4];
 const stage=$('stage'),bc=$('bc'),hud=$('hud'),mini=$('mini');
@@ -332,7 +334,7 @@ APPS.filter(a=>a.id).forEach(a=>{
   const el=document.createElement('section');el.className='plane';el.dataset.app=a.id;el.inert=true;el.setAttribute('aria-label',a.name);
   el.innerHTML=`<div class="vp"><div class="world"></div></div>${a.nav?`<nav class="left" aria-label="${esc(a.name)} sections">${navHtml(a)}</nav>`:''}`;
   stage.append(el);
-  const p={a,el,world:el.querySelector('.world'),nav:el.querySelector('.left'),cells:{}};
+  const p={a,el,vp:el.querySelector('.vp'),world:el.querySelector('.world'),nav:el.querySelector('.left'),cells:{},pt:0};
   if(a.root)mk(p,0,0,rootScreen(a),false);
   (a.nav||[]).forEach((n,y)=>{mk(p,1,y,topScreen(a,n),true);(n.d||[]).forEach((_,i)=>mk(p,i+2,y,detail(a,n,i),true))});
   p.maxX=Math.max(0,...(a.nav||[]).map(n=>1+(n.d||[]).length));p.rows=Math.max(1,(a.nav||[]).length);
@@ -349,18 +351,34 @@ const navOn=(id=cur)=>!!PL[id].nav&&S[id].x>0&&!collapsed;
 function navState(id=cur){const p=PL[id];if(!p.nav)return;p.el.classList.toggle('navoff',!navOn(id));p.el.style.setProperty('--nw',collapsed?'0px':'264px');p.el.style.setProperty('--nh',collapsed?'0px':'52px')}
 function setChip(c,label){const s=st(),e=c.querySelector('.stc'),d=s.done[label];if(e)e.innerHTML=stc(d||s.stat[label]||'Active');c.querySelectorAll('[data-z]').forEach(b=>b.disabled=!!d)}
 
+/* Push: a left-nav pick (any Y change) or an X jump of two or more steps back. The camera cuts to the target,
+   the new screen comes in PUSH.dist from the incoming side and fades in, the old one drifts PUSH.drift the other way and fades out.
+   One step deeper or back keeps the camera pan. */
+function settlePush(p){clearTimeout(p.pt);for(const k in p.cells){const c=p.cells[k];c.getAnimations().forEach(a=>a.cancel());c.style.zIndex=''}p.vp.classList.remove('pushing')}
+function push(p,oldC,newC,ax,d){
+  const s=S[p.a.id],bx=s.x*(W+G),by=s.y*(H+G),T=(x,y)=>`translate(${bx+x}px,${by+y}px)`,v=ax==='y'?[0,1]:[1,0];
+  const o={duration:RM?0:PUSH.dur,easing:PUSH.ease};
+  p.vp.classList.add('pushing');newC.style.zIndex=2;oldC.style.zIndex=1;
+  newC.animate([{transform:T(d*PUSH.dist*v[0],d*PUSH.dist*v[1]),opacity:0},{transform:T(0,0),opacity:1}],o);
+  oldC.animate([{transform:T(0,0),opacity:1},{transform:T(-d*PUSH.drift*v[0],-d*PUSH.drift*v[1]),opacity:0}],o);
+  p.pt=setTimeout(()=>settlePush(p),o.duration+40);
+}
 function go(nx,ny,kind,info){
   const s=st(),p=pl(),dx=nx-s.x,dy=ny-s.y;if(!dx&&!dy)return;
-  const wasOn=navOn();s.x=nx;s.y=ny;
+  settlePush(p);
+  const old=cellOf(cur),wasOn=navOn();s.x=nx;s.y=ny;
   if(p.cells['0,0']&&p.a.nav)p.cells['0,0'].style.transform=`translate(0px,${ny*(H+G)}px)`;
-  inertAll(cur);cam(p,RM?0:Math.round(Math.min(820,340+160*Math.hypot(dx,dy))));
+  inertAll(cur);
+  const ax=dy?'y':dx<=-2?'x':'';
+  if(ax){cam(p,0);push(p,old,cellOf(cur),ax,ax==='y'?Math.sign(dy):-1)}
+  else cam(p,RM?0:Math.round(Math.min(820,340+160*Math.hypot(dx,dy))));
   navState();if(!wasOn&&navOn()&&p.nav){p.nav.classList.add('enter');setTimeout(()=>p.nav.classList.remove('enter'),800)}
   ui(kind,info,dy);
   if(kind[0]==='X')cellOf(cur).querySelector('.ttl').focus({preventScroll:true});
 }
 function enterProg(n){const s=S.programs,pr=PROGS.find(r=>r[0]===n);s.scope=n;s.ini=pr[4];s.path=[];const p=PL.programs;p.nav.querySelector('.pn').textContent=n;p.nav.querySelector('.pav').textContent=pr[4];document.querySelectorAll('.pn2').forEach(e=>e.textContent=n);go(1,s.y,'X+',n)}
 function deeper(label,sv){const s=st(),nx=s.x+1,c=pl().cells[nx+','+s.y];if(s.x<1||!c)return;if(sv&&!s.stat[label])s.stat[label]=sv;s.path.length=nx;s.path[nx]=label;c.querySelector('.ttl').textContent=label;setChip(c,label);c.querySelector('.pg').scrollTop=0;go(nx,s.y,'X+',label)}
-function back(to){const s=st(),a=A();if(to===undefined)to=s.x-1;if(to>=s.x||to<0||(to===0&&!a.root))return;go(to,s.y,'X-',to===0?'the program list':to===1?a.nav[s.y].t:s.path[to])}
+function back(to){const s=st(),a=A();if(to===undefined)to=s.x-1;if(to>=s.x||to<0||(to===0&&!a.root))return;go(to,s.y,s.x-to>=2?'XJ':'X-',to===0?'the program list':to===1?a.nav[s.y].t:s.path[to])}
 function navTo(y){const s=st(),a=A();if(!a.nav||s.x===0||y<0||y>=a.nav.length)return;if(y===s.y){if(s.x>1)back(1);return}s.path.length=2;go(1,y,s.x>1?'XY':'Y',a.nav[y].t)}
 function toggleNav(){if(!pl().nav||st().x===0)return;collapsed=!collapsed;APPS.forEach(a=>{if(a.id)navState(a.id)});ui('N',collapsed?'Left nav collapsed. The screen pushes to full width.':'Left nav open, floating one layer above the screens.')}
 
@@ -377,11 +395,11 @@ function buildMini(){const p=pl(),a=p.a,rh=p.rows>10?6:12,cols=p.maxX+1;mini.sty
   mini.innerHTML=(a.root?`<i class="mc" data-k="0" style="grid-column:1;grid-row:1/span ${p.rows}"></i>`:'')+(a.nav||[]).map((n,y)=>[1,...(n.d||[]).map((_,i)=>i+2)].map(x=>`<i class="mc" data-k="${x},${y}" style="grid-column:${x+1};grid-row:${y+1}"></i>`).join('')).join('')}
 function ui(kind,info,dy=0){
   const a=A(),s=st(),p=pl(),ar=dy>0?'↓':'↑';
-  if(['X+','X-','Y','XY','P','init'].includes(kind))crumbs(kind,dy);
+  if(['X+','X-','XJ','Y','XY','P','init'].includes(kind))crumbs(kind,dy);
   if(p.nav)p.nav.querySelectorAll('.ni').forEach(b=>{const on=s.x>0&&+b.dataset.y===s.y;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const tog=$('tog');tog.disabled=!p.nav||s.x===0;tog.setAttribute('aria-pressed',String(!tog.disabled&&!collapsed));
   $('co').innerHTML=`<span><b>X</b>${s.x}</span><span><b>Y</b>${a.nav&&s.x>0?s.y:'–'}</span><span class="${zs?'zon':''}"><b>Z</b>${zs?2:0}</span>`;
-  $('mv').textContent={'X+':`X → deeper into ${info}. The breadcrumb grows to the right.`,'X-':`X ← back to ${info}.`,'Y':`Y ${ar} left nav to ${info}. Same depth, new section.`,'XY':`Y ${ar} left nav to ${info}. X resets to the section's first screen.`,'Z+':`Z ↑ ${info} rises to the top layer, over a scrim. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'N':info,'init':info}[kind];
+  $('mv').textContent={'X+':`X → deeper into ${info}. The breadcrumb grows to the right.`,'X-':`X ← back to ${info}.`,'Y':`Y ${ar} left nav to ${info}. It pushes in from ${dy>0?'below':'above'}; same depth.`,'XY':`Y ${ar} left nav to ${info}, pushing in from ${dy>0?'below':'above'}. X resets to the section's first screen.`,'XJ':`X ← jump back to ${info}. Two or more steps push in from the left instead of panning.`,'Z+':`Z ↑ ${info} rises to the top layer, over a scrim. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'N':info,'init':info}[kind];
   $('L1').classList.toggle('lit',navOn());$('L2').classList.toggle('lit',!!zs);
   mini.querySelectorAll('.mc').forEach(m=>{const k=m.dataset.k;let c='';if(k==='0')c=s.x===0?'here':'trail';else{const[x,y]=k.split(',').map(Number);if(y===s.y&&x<=s.x&&s.x>0)c=x===s.x?'here':'trail'}m.className=`mc ${c}${c==='here'&&zs?' zr':''}`});
   $('am').querySelectorAll('.ami').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.app===cur)));
