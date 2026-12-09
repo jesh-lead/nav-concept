@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim. A small map shows the X, Y and Z position.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. A small map shows the X, Y and Z position.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -16,14 +16,14 @@
    COLOUR shell values from the Figma file: #f7f9ff page, white surfaces, #e3e5f9 and #d8dbf5 lines, #1b1c35 ink, #55578d and #898dc4 secondary, #f0f4fe tint, #2255e0 blue; red only for destructive and error states
    TYPE Inter standing in for Lead Sans, at the shell's 36, 16, 14 and 12 px
    LAYOUT top bar; glass left nav floating over the screen plane; on phones the nav becomes a strip under the top bar */
-:root{color-scheme:light;--ease-io:ease-in-out;--push-dur:300ms;--push-distance:40px;--push-drift:16px;--push-ease:cubic-bezier(0.22,1,0.36,1);--bg:#f7f9ff;--line:#e3e5f9;--line2:#d8dbf5;--ink:#1b1c35;--ink2:#55578d;--ink3:#898dc4;--tint:#f0f4fe;--key:#eef0fb;--blue:#2255e0;--bt:#3f56ab;--bs:#eff3fe;--red:#c2334d;--rs:#fbecef;--ground:#e6e9fa}
+:root{color-scheme:light;--ease-io:ease-in-out;--push-dur:300ms;--push-distance:40px;--push-drift:16px;--push-ease:cubic-bezier(0.22,1,0.36,1);--z-push:.988;--bg:#f7f9ff;--line:#e3e5f9;--line2:#d8dbf5;--ink:#1b1c35;--ink2:#55578d;--ink3:#898dc4;--tint:#f0f4fe;--key:#eef0fb;--blue:#2255e0;--bt:#3f56ab;--bs:#eff3fe;--red:#c2334d;--rs:#fbecef;--ground:#e6e9fa}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/20px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 svg{display:block;flex:none}
-.app{height:100%;display:grid;grid-template-rows:56px minmax(0,1fr)}
+.app{height:100%;display:grid;grid-template-rows:56px minmax(0,1fr);transition:transform .3s var(--ease-io)}
 .top{position:relative;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line2)}
 .ib{width:36px;height:36px;border:0;border-radius:8px;background:none;display:grid;place-items:center;flex:none}
 .ib:hover,.ib[aria-expanded=true],.ib[aria-pressed=true]{background:var(--tint)}
@@ -68,8 +68,9 @@ svg{display:block;flex:none}
 .ami .ck{display:none}
 .ami[aria-checked=true] .ck{display:block}
 .amd{height:1px;background:var(--line);margin:4px 8px}
-.stage{position:relative;overflow:clip;background:var(--ground);transition:transform .3s var(--ease-io)}
-body.zon .stage{transform:scale(.99)}
+.stage{position:relative;overflow:clip;background:var(--ground)}
+/* Z 2 open: everything under the scrim (top bar and screens) sinks back by --z-push; 1.2%, up from 1% */
+body.zon .app{transform:scale(var(--z-push))}
 .plane{position:absolute;inset:0;opacity:0;transform:scale(1.04);visibility:hidden;transition:transform .45s var(--ease-io),opacity .35s var(--ease-io),visibility 0s linear .45s}
 .plane.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .plane.gone{transform:scale(.92)}
@@ -176,8 +177,14 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .mc.here{background:var(--blue)}
 .mc.here.zr::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:3px}
 .lg{color:var(--ink3)}
-.toast{position:fixed;left:50%;bottom:24px;z-index:55;transform:translate(-50%,16px);opacity:0;padding:10px 16px;border-radius:8px;background:var(--ink);color:#fff;transition:opacity .25s var(--ease-io),transform .25s var(--ease-io);pointer-events:none;max-width:calc(100% - 32px)}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:65;display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:44px;padding:6px 6px 6px 16px;transform:translate(-50%,16px);opacity:0;visibility:hidden;border-radius:8px;background:var(--ink);color:#fff;transition:opacity .25s var(--ease-io),transform .25s var(--ease-io),visibility 0s linear .25s;width:max-content;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0);visibility:visible;transition-delay:0s}
+.toast:not(.on){pointer-events:none}
+.toast #tm{padding:4px 10px 4px 0}
+.tu{flex:none;height:32px;padding:0 12px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:600 14px/20px Inter,system-ui,sans-serif}
+.tu:hover{background:rgba(255,255,255,.24)}
+.tu:focus-visible{outline:2px solid #9fb0ee;outline-offset:2px}
+.tu[hidden]{display:none}
 @media (max-width:640px){
 .top{gap:6px;padding:0 8px}
 .search,.tbi,.mapb{display:none}
@@ -221,7 +228,7 @@ h1{font-size:28px;line-height:36px}
   <div class="mv" id="mv"></div>
   <div class="lay"><div id="L2" class="z2"><i></i>Z 2 · dialogs and errors, over a scrim</div><div id="L1"><i></i>Z 1 · left nav, glass</div><div id="L0" class="lit"><i></i>Z 0 · screens</div></div>
   <div class="mapw" aria-hidden="true"><span></span><span>X deeper →</span><span class="ay">Y left nav →</span><div class="mini" id="mini"></div></div>
-  <div class="lg">Keys: ↑ ↓ left nav, → open, ← back, Esc closes Z, M map. Sample data and blockout screens. Liquidity and Sanctions navs are placeholders.</div>
+  <div class="lg">Keys: ↑ ↓ left nav, → open, ← back, Esc closes Z, ⌘Z undo, M map. Sample data and blockout screens. Liquidity and Sanctions navs are placeholders.</div>
 </aside>
 <div class="z" id="z" role="dialog" aria-modal="true" aria-labelledby="zt">
   <div class="scrim"></div>
@@ -233,7 +240,7 @@ h1{font-size:28px;line-height:36px}
     <div class="dact"><button class="btn" id="zx" type="button">Cancel</button><button class="btn dan" id="zc" type="button"></button></div>
   </div>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast"><span id="tm" role="status"></span><button class="tu" id="tu" type="button" aria-keyshortcuts="Meta+Z Control+Z" hidden>Undo</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -275,21 +282,23 @@ const SETF={'API settings':['Environment','Key created','Allowed IPs','Rate limi
 const BAL=['Operating','Reserve','Settlement','Fees','Interest','Suspense'];
 const STAT=['Active','Active','Pending','Active','Review','Active'];
 const WHEN=['2 min ago','1 h ago','Yesterday','2 days ago','Dec 1','Nov 28','Nov 26','Nov 24','Nov 20','Nov 18'];
+/* Every confirm action has a reverse (u) with its own confirm: once done, the record's button turns into it. Errors have none. */
+const RV=(a,t,b,c,m)=>({a,t,b,c,m,pri:1});
 const Z={
-'programs:Core account':[{a:'Close account',t:l=>`Close ${l}?`,b:'Its user accounts close with it. This cannot be undone from here.',r:['Customer request','Program offboarding','Risk review','Other'],c:'Close account',after:'Closed',m:l=>`${l} closed`}],
-'programs:Card':[{a:'Freeze card',t:l=>`Freeze ${l}?`,b:'Card payments are declined until someone unfreezes it.',c:'Freeze card',after:'Frozen',m:l=>`${l} frozen`}],
-'programs:Application':[{a:'Decline',t:l=>`Decline ${l}?`,b:'The application moves to Declined and leaves the review queue.',r:['Incomplete information','Policy','Duplicate'],c:'Decline',after:'Declined',m:l=>`${l} declined`}],
-'programs:File':[{a:'Retry upload',err:1,t:()=>'Upload failed',b:"The partner's SFTP server did not answer, so nothing was sent.",x:'Close',c:'Try again',m:()=>'Retry queued'},{a:'Delete file',t:l=>`Delete ${l}?`,b:'It is removed from the SFTP folder for everyone.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`}],
-'programs:Subscription':[{a:'Delete subscription',t:l=>`Delete ${l}?`,b:'Events stop being sent to its endpoint right away.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`}],
-'programs:API settings':[{a:'Rotate API key',t:()=>'Rotate the API key?',b:'The current key stops working in 24 hours, so partners must switch to the new one.',c:'Rotate key',m:()=>'API key rotated'}],
-'programs:Wire':[{a:'Pause wires',t:()=>'Pause outgoing wires?',b:'New outgoing wires wait in a queue until someone resumes them.',c:'Pause wires',m:()=>'Outgoing wires paused'}],
-'rails:Wire':[{a:'Recall wire',t:l=>`Recall ${l}?`,b:'A recall request goes to the receiving bank. It may not succeed.',c:'Recall wire',after:'Recalled',m:l=>`Recall requested for ${l}`}],
-'rails:ACH file':[{a:'Reject file',t:l=>`Reject ${l}?`,b:'None of its entries are sent.',r:['Bad format','Duplicate file','Outside the window'],c:'Reject file',after:'Rejected',m:l=>`${l} rejected`}],
+'programs:Core account':[{a:'Close account',t:l=>`Close ${l}?`,b:'Its user accounts close with it. You can reopen it from this screen.',r:['Customer request','Program offboarding','Risk review','Other'],c:'Close account',after:'Closed',m:l=>`${l} closed`,u:RV('Reopen account',l=>`Reopen ${l}?`,'It goes back to Active and its user accounts reopen with it.','Reopen account',l=>`${l} reopened`)}],
+'programs:Card':[{a:'Freeze card',t:l=>`Freeze ${l}?`,b:'Card payments are declined until someone unfreezes it.',c:'Freeze card',after:'Frozen',m:l=>`${l} frozen`,u:RV('Unfreeze card',l=>`Unfreeze ${l}?`,'Card payments are approved again.','Unfreeze card',l=>`${l} unfrozen`)}],
+'programs:Application':[{a:'Decline',t:l=>`Decline ${l}?`,b:'The application moves to Declined and leaves the review queue.',r:['Incomplete information','Policy','Duplicate'],c:'Decline',after:'Declined',m:l=>`${l} declined`,u:RV('Reopen application',l=>`Reopen ${l}?`,'The application goes back to the review queue.','Reopen application',l=>`${l} reopened`)}],
+'programs:File':[{a:'Retry upload',err:1,t:()=>'Upload failed',b:"The partner's SFTP server did not answer, so nothing was sent.",x:'Close',c:'Try again',m:()=>'Retry queued'},{a:'Delete file',t:l=>`Delete ${l}?`,b:'It is removed from the SFTP folder for everyone.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore file',l=>`Restore ${l}?`,'It is put back in the SFTP folder.','Restore file',l=>`${l} restored`)}],
+'programs:Subscription':[{a:'Delete subscription',t:l=>`Delete ${l}?`,b:'Events stop being sent to its endpoint right away.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore subscription',l=>`Restore ${l}?`,'Events start being sent to its endpoint again.','Restore subscription',l=>`${l} restored`)}],
+'programs:API settings':[{a:'Rotate API key',t:()=>'Rotate the API key?',b:'The current key stops working in 24 hours, so partners must switch to the new one.',c:'Rotate key',after:'Rotating',m:()=>'API key rotated',u:RV('Revoke new key',()=>'Revoke the new API key?','The current key keeps working, so partners do not need to switch.','Revoke new key',()=>'New API key revoked')}],
+'programs:Wire':[{a:'Pause wires',t:()=>'Pause outgoing wires?',b:'New outgoing wires wait in a queue until someone resumes them.',c:'Pause wires',after:'Paused',m:()=>'Outgoing wires paused',u:RV('Resume wires',()=>'Resume outgoing wires?','Queued wires are sent in the order they came in.','Resume wires',()=>'Outgoing wires resumed')}],
+'rails:Wire':[{a:'Recall wire',t:l=>`Recall ${l}?`,b:'A recall request goes to the receiving bank. It may not succeed.',c:'Recall wire',after:'Recalled',m:l=>`Recall requested for ${l}`,u:RV('Withdraw recall',l=>`Withdraw the recall of ${l}?`,'The recall request to the receiving bank is withdrawn.','Withdraw recall',l=>`Recall withdrawn for ${l}`)}],
+'rails:ACH file':[{a:'Reject file',t:l=>`Reject ${l}?`,b:'None of its entries are sent.',r:['Bad format','Duplicate file','Outside the window'],c:'Reject file',after:'Rejected',m:l=>`${l} rejected`,u:RV('Release file',l=>`Release ${l}?`,'Its entries are sent in the next window.','Release file',l=>`${l} released`)}],
 'rails:Funding request':[{a:'Approve',err:1,t:()=>'Could not approve',b:'This request is over the daily funding limit. Ask an admin to raise the limit or split the request.',x:'Close',c:'Try again',m:()=>'Still over the limit'}],
-'liq:Sweep':[{a:'Pause sweep',t:l=>`Pause ${l}?`,b:'Balances stop moving until someone resumes it.',c:'Pause sweep',after:'Paused',m:l=>`${l} paused`}],
-'liq:Rule':[{a:'Delete rule',t:l=>`Delete ${l}?`,b:'Sweeps that use it stop running.',c:'Delete rule',after:'Deleted',m:l=>`${l} deleted`}],
-'sanc:Alert':[{a:'Escalate',pri:1,t:l=>`Escalate ${l}?`,b:'A case opens and the alert moves to the case queue.',c:'Escalate',after:'Escalated',m:l=>`${l} escalated`},{a:'Clear alert',t:l=>`Clear ${l}?`,b:'The alert closes as reviewed and the decision is logged.',r:['False positive','Already reviewed','Duplicate alert'],c:'Clear alert',after:'Cleared',m:l=>`${l} cleared`}],
-'sanc:Case':[{a:'Close case',t:l=>`Close ${l}?`,b:'The case closes with its notes. It can be reopened by a reviewer.',r:['No match','Reported','Duplicate'],c:'Close case',after:'Closed',m:l=>`${l} closed`}]};
+'liq:Sweep':[{a:'Pause sweep',t:l=>`Pause ${l}?`,b:'Balances stop moving until someone resumes it.',c:'Pause sweep',after:'Paused',m:l=>`${l} paused`,u:RV('Resume sweep',l=>`Resume ${l}?`,'Balances start moving again on its schedule.','Resume sweep',l=>`${l} resumed`)}],
+'liq:Rule':[{a:'Delete rule',t:l=>`Delete ${l}?`,b:'Sweeps that use it stop running.',c:'Delete rule',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore rule',l=>`Restore ${l}?`,'Sweeps that use it start running again.','Restore rule',l=>`${l} restored`)}],
+'sanc:Alert':[{a:'Escalate',pri:1,t:l=>`Escalate ${l}?`,b:'A case opens and the alert moves to the case queue.',c:'Escalate',after:'Escalated',m:l=>`${l} escalated`,u:RV('Return to alerts',l=>`Return ${l} to alerts?`,'Its case closes and the alert goes back to the alert queue.','Return to alerts',l=>`${l} returned to alerts`)},{a:'Clear alert',t:l=>`Clear ${l}?`,b:'The alert closes as reviewed and the decision is logged.',r:['False positive','Already reviewed','Duplicate alert'],c:'Clear alert',after:'Cleared',m:l=>`${l} cleared`,u:RV('Reopen alert',l=>`Reopen ${l}?`,'The alert goes back to the alert queue for review.','Reopen alert',l=>`${l} reopened`)}],
+'sanc:Case':[{a:'Close case',t:l=>`Close ${l}?`,b:'The case closes with its notes. It can be reopened by a reviewer.',r:['No match','Reported','Duplicate'],c:'Close case',after:'Closed',m:l=>`${l} closed`,u:RV('Reopen case',l=>`Reopen ${l}?`,'The case reopens with its notes.','Reopen case',l=>`${l} reopened`)}]};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=28;
 let W=0,H=0,cur='programs',collapsed=false,crumbN=0,lastFocus=null,tt=0,zs=null,zct=0;
@@ -348,7 +357,12 @@ const cellOf=id=>{const p=PL[id],s=S[id];return s.x===0?p.cells['0,0']:p.cells[s
 function inertAll(id){const p=PL[id],c=cellOf(id);for(const k in p.cells)p.cells[k].inert=p.cells[k]!==c}
 const navOn=(id=cur)=>!!PL[id].nav&&S[id].x>0&&!collapsed;
 function navState(id=cur){const p=PL[id];if(!p.nav)return;p.el.classList.toggle('navoff',!navOn(id));if(!(collapsed&&S[id].x>0))p.el.classList.remove('peek');p.el.style.setProperty('--nw',collapsed?'0px':'264px');p.el.style.setProperty('--nh',collapsed?'0px':'52px')}
-function setChip(c,label){const s=st(),e=c.querySelector('.stc'),d=s.done[label];if(e)e.innerHTML=stc(d||s.stat[label]||'Active');c.querySelectorAll('[data-z]').forEach(b=>b.disabled=!!d)}
+function setChip(c,label,id=cur){const s=S[id],e=c.querySelector('.stc'),d=s.done[label];if(e)e.innerHTML=stc(d||s.stat[label]||'Active');
+  /* the action that set the state turns into its reverse; other actions on the record wait until it is reversed */
+  c.querySelectorAll('[data-z]').forEach(b=>{const z=Z[b.dataset.z][+b.dataset.i],rev=!!d&&d===z.after&&!!z.u;b.disabled=!!d&&!rev;b.dataset.rev=rev?'1':'';b.className='btn '+(rev||z.err||z.pri?'':'zb');b.innerHTML=`${esc(rev?z.u.a:z.a)}<span class="zt">Z</span>`})}
+function setDone(id,label,v){const s=S[id],p=PL[id];if(v)s.done[label]=v;else delete s.done[label];
+  for(const k in p.cells){const c=p.cells[k];if(c.querySelector('.ttl')?.textContent===label)setChip(c,label,id)}
+  p.el.querySelectorAll(`[data-go="${CSS.escape(label)}"] .st`).forEach(e=>e.outerHTML=stc(v||s.stat[label]||'Active'))}
 
 /* Push: every move inside an app. The camera cuts to the target cell; the new screen comes in PUSH.dist from the
    incoming side and fades in, the old one drifts PUSH.drift the other way and fades out.
@@ -422,14 +436,14 @@ function ui(kind,info,dy=0){
   const tog=$('tog');tog.disabled=!p.nav||s.x===0;tog.setAttribute('aria-pressed',String(!tog.disabled&&!collapsed));$('tsw').dataset.state=!tog.disabled&&!collapsed?'b':'a';
   stage.classList.toggle('canpeek',canPeek());
   $('co').innerHTML=`<span><b>X</b>${s.x}</span><span><b>Y</b>${a.nav&&s.x>0?s.y:'–'}</span><span class="${zs?'zon':''}"><b>Z</b>${zs?2:0}</span>`;
-  $('mv').textContent={'X+':`X → deeper into ${info}. It pushes in from the right and the breadcrumb grows.`,'X-':`X ← back to ${info}. It pushes in from the left.`,'Y':`Y ${ar} left nav to ${info}. It pushes in from ${dy>0?'below':'above'}; same depth.`,'XY':`Y ${ar} left nav to ${info}, pushing in from ${dy>0?'below':'above'}. X resets to the section's first screen.`,'Z+':`Z ↑ ${info} rises to the top layer, over a scrim. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'N':info,'init':info}[kind];
+  $('mv').textContent={'X+':`X → deeper into ${info}. It pushes in from the right and the breadcrumb grows.`,'X-':`X ← back to ${info}. It pushes in from the left.`,'Y':`Y ${ar} left nav to ${info}. It pushes in from ${dy>0?'below':'above'}; same depth.`,'XY':`Y ${ar} left nav to ${info}, pushing in from ${dy>0?'below':'above'}. X resets to the section's first screen.`,'Z+':`Z ↑ ${info} rises to the top layer, over a scrim. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'N':info,'U':info,'init':info}[kind];
   $('L1').classList.toggle('lit',navOn()||peeking());$('L2').classList.toggle('lit',!!zs);
   mini.querySelectorAll('.mc').forEach(m=>{const k=m.dataset.k;let c='';if(k==='0')c=s.x===0?'here':'trail';else{const[x,y]=k.split(',').map(Number);if(y===s.y&&x<=s.x&&s.x>0)c=x===s.x?'here':'trail'}m.className=`mc ${c}${c==='here'&&zs?' zr':''}`});
   $('am').querySelectorAll('.ami').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.app===cur)));
 }
-function openZ(key,i){
-  const z=Z[key][i],s=st(),a=A(),label=s.x>=2?s.path[s.x]:a.nav[s.y].t;
-  peek(false);zs={key,i,label};lastFocus=document.activeElement;
+function openZ(key,i,rev){
+  const z=rev?Z[key][i].u:Z[key][i],s=st(),a=A(),label=s.x>=2?s.path[s.x]:a.nav[s.y].t;
+  peek(false);hideToast();zs={key,i,label,rev:!!rev};lastFocus=document.activeElement;
   $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
   const sel=$('zs');$('zr').hidden=!z.r;sel.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
   $('zc').className='btn '+(z.err||z.pri?'pri':'dan');$('zc').disabled=!!z.r;
@@ -439,14 +453,25 @@ function openZ(key,i){
   setTimeout(()=>(z.r?sel:$('zx')).focus(),60);
 }
 function closeZ(ok){
-  if(!zs)return;const{key,i,label}=zs,z=Z[key][i],s=st();zs=null;
+  if(!zs)return;const{key,i,label,rev}=zs,z0=Z[key][i],z=rev?z0.u:z0,s=st();zs=null;
   const zd=$('zd');zd.classList.remove('is-open');zd.classList.add('is-closing');clearTimeout(zct);zct=setTimeout(()=>zd.classList.remove('is-closing'),closeMs);
   $('z').classList.remove('on');document.body.classList.remove('zon');$('app').inert=false;
-  if(ok){if(z.after){s.done[label]=z.after;setChip(cellOf(cur),label);pl().el.querySelectorAll(`[data-go="${CSS.escape(label)}"] .st`).forEach(e=>e.outerHTML=stc(z.after))}toast(`${z.m(label)}. Sample only, nothing changed.`)}
-  ui('Z-',ok?(z.err?'Tried again, back on the screen.':`${z.a} confirmed, back on the screen.`):'Dismissed, back on the screen.');
+  /* a confirmed action can be undone from the toast for 6 s with no confirm; after that, from the record's reverse action */
+  if(ok&&z0.err)toast(`${z.m(label)}. Sample only, nothing changed.`);
+  else if(ok){const was=s.done[label];setDone(cur,label,rev?undefined:z0.after);toast(`${z.m(label)}. Sample only, nothing changed.`,{id:cur,label,key,i,to:was,m:(rev?z0:z0.u).m(label)})}
+  ui('Z-',ok?(z0.err?'Tried again, back on the screen.':rev?`${z.a} confirmed, back on the screen. The button is ${z0.a} again, and Undo waits in the toast for 6 s.`:`${z.a} confirmed, back on the screen. Undo waits in the toast for 6 s, and the button turns into ${z0.u.a}.`):'Dismissed, back on the screen.');
   if(lastFocus&&!lastFocus.disabled&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});else cellOf(cur).querySelector('.ttl').focus({preventScroll:true});
 }
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let undo=null;
+function toast(m,u){$('tm').textContent=m;undo=u||null;$('tu').hidden=!undo;$('toast').classList.add('on');armToast()}
+function armToast(){clearTimeout(tt);tt=setTimeout(hideToast,undo?6000:2600)}
+function hideToast(){clearTimeout(tt);const t=$('toast');if(t.contains(document.activeElement))cellOf(cur).querySelector('.ttl').focus({preventScroll:true});t.classList.remove('on');undo=null}
+function doUndo(){
+  if(!undo||zs)return;const{id,label,key,i,to,m}=undo,hadFocus=$('toast').contains(document.activeElement);
+  setDone(id,label,to);toast(`Undone. ${m}. Sample only, nothing changed.`);
+  if(id===cur)ui('U',`Undo from the toast, with no confirm: ${label} is ${S[id].done[label]||S[id].stat[label]||'Active'} again.`);
+  if(hadFocus){const c=cellOf(cur),b=id===cur&&c.querySelector('.ttl').textContent===label&&c.querySelector(`[data-z="${CSS.escape(key)}"][data-i="${i}"]:not(:disabled)`);(b||c.querySelector('.ttl')).focus({preventScroll:true})}
+}
 function menu(open){$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)$('am').querySelector('[aria-checked=true]').focus()}
 function switchApp(id){
   menu(false);if(id===cur)return;
@@ -460,7 +485,7 @@ stage.addEventListener('click',e=>{
   const t=e.target.closest('[data-prog],[data-go],[data-y],[data-z],.sw');if(!t||t.disabled||!pl().el.contains(t))return;
   if(t.classList.contains('sw'))back(0);
   else if(t.dataset.prog)enterProg(t.dataset.prog);else if(t.dataset.go)deeper(t.dataset.go,t.dataset.s);
-  else if(t.dataset.y!==undefined)navTo(+t.dataset.y);else openZ(t.dataset.z,+t.dataset.i);
+  else if(t.dataset.y!==undefined)navTo(+t.dataset.y);else openZ(t.dataset.z,+t.dataset.i,t.dataset.rev==='1');
 });
 bc.addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const c=b.dataset.c,s=st(),a=A();
   if(c==='r')return;if(c==='0')back(0);else if(c==='p'){if(a.scoped&&s.y===0)back(1);else navTo(0)}else back(+c)});
@@ -476,12 +501,19 @@ $('am').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b
 document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false)});
 $('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttribute('aria-pressed',String(!hud.hidden))});
 $('zx').addEventListener('click',()=>closeZ(false));
+$('tu').addEventListener('click',doUndo);
+/* the toast waits while the pointer or focus is on it */
+$('toast').addEventListener('mouseenter',()=>clearTimeout(tt));
+$('toast').addEventListener('mouseleave',()=>{const t=$('toast');if(t.classList.contains('on')&&!t.contains(document.activeElement))armToast()});
+$('toast').addEventListener('focusin',()=>clearTimeout(tt));
+$('toast').addEventListener('focusout',e=>{const t=$('toast');if(t.classList.contains('on')&&!t.contains(e.relatedTarget))armToast()});
 $('zc').addEventListener('click',()=>closeZ(true));
 $('zs').addEventListener('change',e=>{$('zc').disabled=!e.target.value});
 document.addEventListener('keydown',e=>{
   if(!zs&&e.key==='Escape'&&peeking()){peek(false);return}
   if(zs){if(e.key==='Escape'){e.preventDefault();closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
   if($('am').classList.contains('on')){if(e.key==='Escape'){menu(false);$('grid').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const f=[...$('am').querySelectorAll('.ami')];const i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus()}return}
+  if(undo&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();doUndo();return}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   const p=pl(),inNav=p.nav&&p.nav.contains(document.activeElement);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!p.nav||st().x===0)return;e.preventDefault();navTo(st().y+(e.key==='ArrowDown'?1:-1));if(inNav)p.nav.querySelector('.ni[aria-current]')?.focus({preventScroll:true})}
