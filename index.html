@@ -71,7 +71,8 @@ svg{display:block;flex:none}
 .stage{position:relative;overflow:clip;background:var(--ground)}
 /* Z 2 open: everything under the scrim (top bar and screens) sinks back by --z-push; 1.2%, up from 1% */
 body.zon .app{transform:scale(var(--z-push))}
-.plane{position:absolute;inset:0;opacity:0;transform:scale(1.04);visibility:hidden;transition:transform .45s var(--ease-io),opacity .35s var(--ease-io),visibility 0s linear .45s}
+/* app switch: on the push timing, like every screen move */
+.plane{position:absolute;inset:0;opacity:0;transform:scale(1.04);visibility:hidden;transition:transform var(--push-dur) var(--push-ease),opacity var(--push-dur) var(--push-ease),visibility 0s linear var(--push-dur)}
 .plane.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .plane.gone{transform:scale(.92)}
 .vp{position:absolute;inset:0;overflow:clip}
@@ -80,9 +81,10 @@ body.zon .app{transform:scale(var(--z-push))}
 .cell{position:absolute;left:0;top:0;background:var(--bg);overflow:hidden}
 .cell.nv{--pl:var(--nw)}
 .pg{height:100%;overflow:auto}
-.left{position:absolute;left:0;top:0;bottom:0;z-index:2;width:264px;padding:16px;display:flex;flex-direction:column;gap:16px;overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34));-webkit-backdrop-filter:blur(7px) saturate(1.8);backdrop-filter:blur(7px) saturate(1.8);border-right:1px solid rgba(216,219,245,.95);box-shadow:inset -1px 0 0 rgba(255,255,255,.7),6px 0 28px rgba(27,28,53,.08);transition:opacity .18s var(--ease-io),transform .18s var(--ease-io),visibility 0s linear 0s}
+.left{position:absolute;left:0;top:0;bottom:0;z-index:2;width:264px;padding:16px;display:flex;flex-direction:column;gap:16px;overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34));-webkit-backdrop-filter:blur(7px) saturate(1.8);backdrop-filter:blur(7px) saturate(1.8);border-right:1px solid rgba(216,219,245,.95);box-shadow:inset -1px 0 0 rgba(255,255,255,.7),6px 0 28px rgba(27,28,53,.08);transition:opacity var(--push-dur) var(--push-ease),transform var(--push-dur) var(--push-ease),visibility 0s linear 0s}
 /* Showing and dismissing the nav follows the app menu: fade with a 4 px shift over 180 ms. A peek shows it without pushing the screen. */
-.plane.navoff:not(.peek) .left{opacity:0;transform:translateY(-4px);visibility:hidden;pointer-events:none;transition:opacity .18s var(--ease-io),transform .18s var(--ease-io),visibility 0s linear .18s}
+/* left nav show, dismiss and peek: on the push timing, like every screen move */
+.plane.navoff:not(.peek) .left{opacity:0;transform:translateY(-4px);visibility:hidden;pointer-events:none;transition:opacity var(--push-dur) var(--push-ease),transform var(--push-dur) var(--push-ease),visibility 0s linear var(--push-dur)}
 .edge{position:absolute;left:0;top:0;bottom:0;width:8px;z-index:4;display:none}
 .stage.canpeek .edge{display:block}
 .nhd{display:flex;gap:8px;align-items:flex-start}
@@ -98,13 +100,13 @@ body.zon .app{transform:scale(var(--z-push))}
 .ni{min-height:36px;padding:8px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink2);font-size:14px;line-height:20px}
 .ni:hover{background:rgba(240,244,254,.75);color:var(--ink)}
 .ni[aria-current]{background:var(--tint);color:var(--ink);font-weight:500}
-.ph{padding:24px 32px 24px calc(var(--pl,0px) + 32px);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);transition:padding .3s var(--ease-io)}
+.ph{padding:24px 32px 24px calc(var(--pl,0px) + 32px);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);transition:padding var(--push-dur) var(--push-ease)}
 .ph>div:first-child{flex:1 1 260px}
 h1{margin:0;font-size:36px;line-height:46px;font-weight:400;letter-spacing:-.04em}
 h1:focus{outline:none}
 .ph p{margin:4px 0 0;color:var(--ink2)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.pb{padding:24px 32px 32px calc(var(--pl,0px) + 32px);display:flex;flex-direction:column;gap:16px;transition:padding .3s var(--ease-io)}
+.pb{padding:24px 32px 32px calc(var(--pl,0px) + 32px);display:flex;flex-direction:column;gap:16px;transition:padding var(--push-dur) var(--push-ease)}
 .blk{background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--ink3);min-height:var(--h,160px);text-align:center;padding:16px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .jt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:104px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:var(--ink)}
@@ -113,8 +115,8 @@ h1:focus{outline:none}
 .filt{display:flex;gap:8px;flex-wrap:wrap}
 .fb{flex:1 1 220px;height:36px;display:flex;align-items:center;padding:0 12px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink3)}
 .fp{height:36px;display:flex;align-items:center;padding:0 12px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink2)}
-.tbl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-left:calc(-1 * var(--pl,0px));transition:margin .3s var(--ease-io)}
-.tbl .th,.tbl .tr{padding-left:calc(var(--pl,0px) + 16px);transition:padding .3s var(--ease-io)}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-left:calc(-1 * var(--pl,0px));transition:margin var(--push-dur) var(--push-ease)}
+.tbl .th,.tbl .tr{padding-left:calc(var(--pl,0px) + 16px);transition:padding var(--push-dur) var(--push-ease)}
 .th,.tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) 24px;gap:16px;align-items:center;padding:0 16px}
 .p4 .th,.p4 .tr{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr) 24px}
 .th{height:40px;background:var(--bg);font-size:12px;color:var(--ink3)}

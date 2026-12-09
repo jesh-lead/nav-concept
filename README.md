@@ -14,4 +14,4 @@ Keys: ↑ ↓ left nav, → open, ← back, Esc closes a Z dialog, ⌘Z or Ctrl+
 
 The map card (X, Y and Z position, layers and keys) is hidden at start; the Map button in the top bar shows it.
 
-Motion: the push uses `--push-dur` 300 ms, `--push-distance` 40 px, `--push-drift` 16 px and `--push-ease` cubic-bezier(0.22, 1, 0.36, 1), tuned in a separate test page. The grid icon swap and the dialog open and close come from transitions.dev; everything else eases in and out.
+Motion: the push uses `--push-dur` 300 ms, `--push-distance` 40 px, `--push-drift` 16 px and `--push-ease` cubic-bezier(0.22, 1, 0.36, 1), tuned in a separate test page. Switching apps and the left nav (show, dismiss, peek, and the screen making room) use the same timing and curve. The grid icon swap and the dialog open and close come from transitions.dev; everything else eases in and out.
