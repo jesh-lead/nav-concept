@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Spatial nav prototype</title>
+<meta name="claude:search" content="A clickable prototype of an operations app shell where navigation is spatial. The left nav moves up and down between sections, opening a row slides deeper to the right and grows the breadcrumb, and urgent confirm or delete dialogs rise on top as their own layer. A dial pad button switches apps, each its own plane, and a small map shows the X, Y and Z position. Blue and white product wireframe with sample screens.">
+<style>
+/* VOICE work: a product prototype for the design team, calm and exact
+   IDEA one app is one plane; its screens sit on a hidden map and a camera glides between them
+   PICTURE the working app itself, with a small map and an X, Y, Z readout in the corner
+   COLOUR design system V1.2 blues: #f7f9ff ground, white surfaces, #4e6ad4 blue, #1b1c35 ink, red only for destructive Z actions
+   TYPE system sans standing in for Lead Sans; 28, 16, 14, 13 px
+   LAYOUT top bar with dial pad and breadcrumb; left nav beside the viewport; on phones the nav becomes a strip above it */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9ff,#0f1126);--card:light-dark(#ffffff,#171a36);--line:light-dark(#d4ddf7,#2b3060);--line2:light-dark(#e3e5f9,#23274f);--ink:light-dark(#1b1c35,#eceeff);--ink2:light-dark(#55578d,#b3b6e6);--ink3:light-dark(#898dc4,#7e82ba);--blue:light-dark(#4e6ad4,#8fa3ff);--bt:light-dark(#3f56ab,#b8c4ff);--bs:light-dark(#eff3fe,#1f2552);--fill:light-dark(#d8dbf5,#2c3163);--fm:light-dark(#eff1fe,#1b1e40);--on:light-dark(#ffffff,#0f1126);--red:light-dark(#c2334d,#ff8fa0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:56px minmax(0,1fr);transition:transform .3s ease}
+body.zon .app{transform:scale(.985)}
+.top{display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.dial{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--card);display:grid;place-items:center}
+.dial[aria-expanded=true]{background:var(--bs);border-color:var(--blue)}
+.dial svg{fill:var(--ink2)}
+#appName{flex:none;font-weight:700;white-space:nowrap}
+.bc{flex:1;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cr{border:0;background:none;font-size:14px;color:var(--ink2);padding:6px 8px;border-radius:8px;white-space:nowrap}
+.cr:hover{background:var(--fm);color:var(--ink)}
+.cr[aria-current]{color:var(--ink);font-weight:600}
+.sep{color:var(--ink3);font-size:14px}
+.cx{animation:cx .42s ease-out both}
+.cyd{animation:cyd .42s ease-out both}
+.cyu{animation:cyu .42s ease-out both}
+@keyframes cx{from{transform:translateX(28px);opacity:0}}
+@keyframes cyd{from{transform:translateY(16px);opacity:0}}
+@keyframes cyu{from{transform:translateY(-16px);opacity:0}}
+.tog{flex:none;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:14px;color:var(--ink2)}
+.tog[aria-pressed=true]{background:var(--bs);color:var(--bt);border-color:var(--line)}
+.stage{position:relative;min-height:0;overflow:clip}
+.pa,.pb{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s ease}
+.pa{display:grid;grid-template-columns:240px minmax(0,1fr)}
+.pb{display:grid;place-items:center;padding:24px;opacity:0;transform:scale(1.06);pointer-events:none;background:var(--bg)}
+.stage.other .pa{opacity:0;transform:scale(.92);pointer-events:none}
+.stage.other .pb{opacity:1;transform:none;pointer-events:auto}
+.pb div{max-width:420px;text-align:center}
+.pb h2{font-size:32px;line-height:1.1;margin:0 0 8px}
+.pb p{color:var(--ink2);margin:0 0 20px}
+.left{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:12px 10px 24px;display:flex;flex-direction:column;gap:2px}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-radius:10px;border:1px solid var(--line2);background:var(--fm);padding:0 12px;font-weight:600;margin-bottom:8px;text-align:left}
+.prog small{color:var(--ink3);font-weight:500;font-size:13px}
+.nh{margin:14px 10px 4px;font-size:13px;color:var(--ink3)}
+.ni{min-height:40px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--ink2);text-align:left}
+.ni:hover{background:var(--fm);color:var(--ink)}
+.ni[aria-current]{background:var(--bs);color:var(--bt);font-weight:600}
+.ni .yn{margin-left:auto;font-size:12px;color:var(--ink3);opacity:0;font-variant-numeric:tabular-nums}
+.ni[aria-current] .yn{opacity:1;color:var(--bt)}
+.left.idle .ni,.left.idle .nh{opacity:.35;pointer-events:none}
+.left.enter .ni,.left.enter .nh{animation:nin .38s ease-out both;animation-delay:calc(var(--i)*16ms)}
+@keyframes nin{from{opacity:0;transform:translateX(-10px)}}
+.vp{position:relative;overflow:clip}
+.world{position:absolute;left:0;top:0;transition-property:transform;transition-timing-function:cubic-bezier(.65,0,.35,1);will-change:transform;background-image:radial-gradient(var(--fill) 1.1px,transparent 1.4px);background-size:22px 22px}
+.cell{position:absolute;left:0;top:0;padding:14px}
+.scr{height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 32px 32px;display:flex;flex-direction:column;gap:20px;box-shadow:0 1px 2px rgba(27,28,53,.05)}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h2{font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0}
+h2:focus{outline:none}
+.sub{color:var(--ink2);font-size:14px;margin:6px 0 0}
+.h3{font-size:16px;margin:4px 0 -8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--fm)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.btn.zb{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.btn.zb:hover{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.btn.dan{background:var(--red);border-color:var(--red);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:default}
+.zt{font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:5px;background:color-mix(in srgb,var(--red) 14%,transparent)}
+.tool{display:flex;gap:8px;flex-wrap:wrap}
+.search{flex:1 1 220px;min-height:40px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;padding:0 12px;color:var(--ink3);font-size:14px}
+.fchip{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-size:14px;color:var(--ink2)}
+.rows{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.rh,.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 32px;gap:12px;align-items:center;padding:0 16px}
+.rh{min-height:36px;font-size:13px;color:var(--ink3);background:var(--fm)}
+.row{min-height:48px;width:100%;border:0;border-top:1px solid var(--line2);background:none;text-align:left;font-size:14px;color:var(--ink2)}
+.row .nm{color:var(--ink);font-weight:600}
+button.row:hover{background:var(--bs)}
+.go{justify-self:end;color:var(--blue);font-weight:700}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--bs);color:var(--bt);white-space:nowrap}
+.chip.mid{background:var(--fm);color:var(--ink2)}
+.chip.off{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.sk{display:block;height:8px;border-radius:4px;background:var(--fill);width:var(--w,70%)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{border:1px solid var(--line2);border-radius:12px;padding:16px;background:var(--card);text-align:left;color:var(--ink2);font-size:14px}
+.tile:hover{border-color:var(--blue)}
+.tile b{display:block;font-size:28px;line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tile small{color:var(--blue);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 24px;padding:16px;border:1px solid var(--line2);border-radius:12px}
+.f{display:grid;gap:6px;align-content:start;font-size:14px}
+.f>span:first-child{font-size:13px;color:var(--ink3)}
+.form{display:grid;gap:16px;max-width:560px}
+.box{min-height:44px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;padding:0 12px}
+.hud{position:fixed;right:16px;bottom:16px;z-index:35;width:244px;display:grid;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(27,28,53,.12);font-size:13px;transition:opacity .3s}
+.hud[hidden]{display:none}
+.hud.dim .mapw{opacity:.3}
+.co{display:flex;gap:14px;font-size:15px;font-variant-numeric:tabular-nums}
+.co b{color:var(--blue);margin-right:5px}
+.co .zon b,.co .zon{color:var(--red)}
+.mv{color:var(--ink2);min-height:2.9em}
+.mapw{display:grid;grid-template-columns:auto auto 1fr;gap:4px 6px;align-items:start;color:var(--ink3)}
+.mapw .ax{font-size:12px}
+.mapw .ay{writing-mode:vertical-rl;font-size:12px}
+.mini{display:grid;grid-template-columns:repeat(5,18px);grid-template-rows:repeat(16,6px);gap:2px}
+.mc{border-radius:1.5px;background:var(--fill);position:relative;transition:background .25s}
+.mc.root{grid-column:1;grid-row:1/span 16}
+.mc.trail{background:color-mix(in srgb,var(--blue) 45%,var(--fill))}
+.mc.here{background:var(--blue)}
+.mc.here.zr::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:3px}
+.mapw ul{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.45}
+.lg{color:var(--ink3);font-size:12px;line-height:1.45}
+.dp{position:fixed;top:60px;left:12px;z-index:20;display:grid;grid-template-columns:repeat(3,92px);gap:6px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(27,28,53,.18);transform-origin:top left;transition:transform .18s ease,opacity .18s ease,visibility .18s}
+.dp:not(.on){opacity:0;transform:scale(.96);visibility:hidden}
+.at{min-height:86px;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:center;gap:6px;font-size:13px}
+.at:hover{background:var(--fm)}
+.at i{width:32px;height:32px;border-radius:9px;background:var(--fill)}
+.at[aria-current] i{background:var(--blue)}
+.at[aria-current]{font-weight:600}
+.z{position:fixed;inset:0;z-index:30;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.z.on{opacity:1;visibility:visible}
+.scrim{position:absolute;inset:0;background:rgba(27,28,53,.38)}
+.dlg{position:relative;width:min(440px,calc(100% - 32px));display:grid;gap:14px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 28px 70px rgba(27,28,53,.32);transform:translateY(28px) scale(.9);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+.z.on .dlg{transform:none}
+.dlg h3{font-size:22px;line-height:1.15;margin:0}
+.dlg p{margin:0;color:var(--ink2)}
+.dlg label{display:grid;gap:6px;font-size:14px;color:var(--ink2)}
+.dlg select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.dact{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translate(-50%,16px);opacity:0;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){.pa{grid-template-columns:200px minmax(0,1fr)}.scr{padding:22px 20px}}
+@media (max-width:640px){
+.pa{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.left{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:4px}
+.nh{display:none}
+.prog{margin:0;flex:none}
+.ni{flex:none;white-space:nowrap}
+.ni .yn{display:none}
+.cell{padding:8px}
+h2{font-size:22px}
+.rh,.row{grid-template-columns:minmax(0,1fr) auto 24px}
+.rh .c3,.row .c3{display:none}
+.hud{left:12px;right:12px;bottom:12px;width:auto}
+.mapw,.lg{display:none}
+.mv{min-height:0}
+#appName{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="dial" id="dial" type="button" aria-label="Dial pad: switch apps" aria-expanded="false" aria-controls="dp">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="9" cy="3" r="2"/><circle cx="15" cy="3" r="2"/><circle cx="3" cy="9" r="2"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="3" cy="15" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2"/></svg>
+    </button>
+    <span id="appName">Programs</span>
+    <nav class="bc" id="bc" aria-label="Breadcrumb"></nav>
+    <button class="tog" id="mapT" type="button" aria-pressed="true">Map</button>
+  </header>
+  <div class="stage" id="stage">
+    <div class="pa" id="pa">
+      <nav class="left" id="nav" aria-label="Sections"></nav>
+      <main class="vp" id="vp">
+        <div class="world" id="world"></div>
+      </main>
+    </div>
+    <section class="pb" id="pb" inert>
+      <div><h2 id="pbT">Home</h2><p>Every app is its own plane, with its own left nav and its own map. This one is not built in the prototype.</p><button class="btn pri" id="pbBack" type="button">Back to Programs</button></div>
+    </section>
+  </div>
+</div>
+<aside class="hud" id="hud" aria-live="polite">
+          <div class="co" id="co"></div>
+          <div class="mv" id="mv"></div>
+          <div class="mapw" aria-hidden="true">
+            <span></span><span class="ax">X deeper →</span><span></span>
+            <span class="ay">Y left nav →</span><div class="mini" id="mini"></div>
+            <ul><li>Each tile is one screen</li><li>Left column: program list</li><li>Red ring: a Z layer is open</li></ul>
+          </div>
+          <div class="lg">Keys: ↑ ↓ left nav, → open, ← back, Esc closes Z. Sample screens and data.</div>
+        </aside>
+<div class="dp" id="dp" role="menu" aria-label="Apps"></div>
+<div class="z" id="z" role="dialog" aria-modal="true" aria-labelledby="zt">
+  <div class="scrim"></div>
+  <div class="dlg">
+    <h3 id="zt"></h3>
+    <p id="zb"></p>
+    <label id="zr">Reason<select id="zs"></select></label>
+    <div class="dact"><button class="btn" id="zx" type="button">Cancel</button><button class="btn dan" id="zc" type="button"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAV=[{t:'Overview',k:'ov'},{h:'Records',t:'Accounts',d:['Core account','User account','Transaction']},{t:'Account Numbers',d:['Account number']},{t:'Applications',d:['Application']},{t:'Balances',k:'ls'},{t:'Card',d:['Card']},{t:'Entities',d:['Entity']},{t:'Events',d:['Event']},{t:'Transactions',d:['Transaction']},{h:'Connections',t:'SFTP',d:['File']},{h:'Settings',t:'API settings',k:'set'},{t:'Partner Risk',k:'set'},{t:'Product',k:'set'},{t:'SFTP settings',k:'set'},{t:'Webhooks',d:['Subscription']},{t:'Wire',k:'set'}];
+const PROGS=[['Program A','Live'],['Program B','Live'],['Program C','Testing']];
+const APPS=['Home','Programs','App 3','App 4','App 5','App 6'];
+const STAT=['Active','Active','Pending','Active','Active','Frozen'];
+const WHEN=['2 min ago','1 h ago','Yesterday','2 days ago','Dec 1','Nov 28'];
+const BAL=['Operating','Reserve','Settlement','Fees','Interest','Suspense'];
+const SETF={'API settings':['Environment','Key created','Allowed IPs','Rate limit'],'Partner Risk':['Risk tier','Review cadence','Owner','Last review'],'Product':['Product type','Card program','Limits','Fees'],'SFTP settings':['Host','Folder','Schedule','Notify on failure'],'Wire':['Cut-off time','Daily limit','Approvers','Status']};
+const Z={
+'Core account':{a:'Close account',t:l=>`Close ${l}?`,b:'Its user accounts close with it. This cannot be undone from here.',r:['Customer request','Program offboarding','Risk review','Other'],c:'Close account',after:'Closed',m:l=>`${l} closed`},
+'Card':{a:'Freeze card',t:l=>`Freeze ${l}?`,b:'Card payments are declined until someone unfreezes it.',c:'Freeze card',after:'Frozen',m:l=>`${l} frozen`},
+'Application':{a:'Decline',t:l=>`Decline ${l}?`,b:'The application moves to Declined and leaves the review queue.',r:['Incomplete information','Policy','Duplicate'],c:'Decline',after:'Declined',m:l=>`${l} declined`},
+'File':{a:'Delete file',t:l=>`Delete ${l}?`,b:'It is removed from the SFTP folder for everyone.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`},
+'Subscription':{a:'Delete subscription',t:l=>`Delete ${l}?`,b:'Events stop being sent to its endpoint right away.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`},
+'API settings':{a:'Rotate API key',t:()=>'Rotate the API key?',b:'The current key stops working in 24 hours, so partners must switch to the new one.',c:'Rotate key',m:()=>'API key rotated'},
+'Wire':{a:'Pause wires',t:()=>'Pause outgoing wires?',b:'New outgoing wires wait in a queue until someone resumes them.',c:'Pause wires',m:()=>'Outgoing wires paused'}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={x:1,y:1,prog:'Program A',path:[],z:null,app:'Programs',done:{},stat:{}};
+const world=$('world'),vp=$('vp'),nav=$('nav'),bc=$('bc'),hud=$('hud'),mini=$('mini');
+let W=0,H=0,crumbN=0,lastFocus=null,tt=0;
+
+const chip=(s,x='')=>`<span class="chip ${/Pending|Testing/.test(s)?'mid':/Frozen|Closed|Deleted|Declined/.test(s)?'off':''} ${x}">${esc(s)}</span>`;
+const head=(t,sub,acts='')=>`<header class="sh"><div><h2 class="ttl" tabindex="-1">${esc(t)}</h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</header>`;
+const zbtn=k=>Z[k]?`<button type="button" class="btn zb" data-z="${esc(k)}">${esc(Z[k].a)}<span class="zt">Z</span></button>`:'';
+const sk=i=>`<i class="sk" style="--w:${40+(i*23)%50}%"></i>`;
+const rows=(names,drill,attr='data-go')=>`<div class="rows"><div class="rh"><span>Name</span><span>Status</span><span class="c3">Updated</span><span></span></div>${names.map((n,i)=>{const tag=drill?`button type="button" ${attr}="${esc(n)}"`:'div';return `<${tag} class="row"${drill?` data-s="${STAT[i%6]}"`:''}><span class="nm">${esc(n)}</span><span>${chip(STAT[i%6])}</span><span class="c3">${WHEN[i%6]}</span><span class="go" aria-hidden="true">${drill?'→':''}</span></${drill?'button':'div'}>`}).join('')}</div>`;
+const tool=`<div class="tool"><div class="search">Search</div><span class="fchip">Status</span><span class="fchip">Updated</span></div>`;
+
+function progScreen(){return head('Programs','Pick a program to open it')+`<div class="rows"><div class="rh"><span>Program</span><span>Status</span><span class="c3">Updated</span><span></span></div>${PROGS.map(([n,s],i)=>`<button type="button" class="row" data-prog="${esc(n)}"><span class="nm">${esc(n)}</span><span>${chip(s)}</span><span class="c3">${WHEN[i]}</span><span class="go" aria-hidden="true">→</span></button>`).join('')}</div>`}
+function topScreen(n){
+  if(n.k==='ov'){const T=[['Accounts',1,'128'],['Applications',3,'14'],['Events',7,'2,431'],['Transactions',8,'9,870']];
+    return head('Overview','Today, across this program')+`<div class="tiles">${T.map(([t,y,v])=>`<button type="button" class="tile" data-y="${y}">${esc(t)}<b>${v}</b><small>Open in left nav</small></button>`).join('')}</div><h3 class="h3">Recent activity</h3><div class="rows">${[0,1,2,3,4].map(i=>`<div class="row"><span>${sk(i)}</span><span>${sk(i+2)}</span><span class="c3">${WHEN[i]}</span><span></span></div>`).join('')}</div>`}
+  if(n.k==='set')return head(n.t,'Program settings',zbtn(n.t)||'<button type="button" class="btn" disabled>Save</button>')+`<div class="form">${SETF[n.t].map((f,i)=>`<div class="f"><span>${esc(f)}</span><div class="box">${sk(i+1)}</div></div>`).join('')}</div>`;
+  if(n.k==='ls')return head(n.t,'6 shown')+tool+rows(BAL,false);
+  const c=n.d[0];return head(n.t,'6 shown')+tool+rows([1,2,3,4,5,6].map(i=>`${c} ${i}`),true);
+}
+function detail(n,i){
+  const name=n.d[i],next=n.d[i+1];
+  return head(name,`${name} in ${n.t}`,zbtn(name))+`<div class="fields"><div class="f"><span>Status</span><span class="stc">${chip('Active')}</span></div><div class="f"><span>Program</span><span class="pn">${esc(st.prog)}</span></div><div class="f"><span>Created</span><span>Nov 12, 2026</span></div><div class="f"><span>Owner</span>${sk(1)}</div><div class="f"><span>Type</span>${sk(3)}</div><div class="f"><span>Last change</span><span>1 h ago</span></div></div>`+(next?`<h3 class="h3">${esc(next)}s</h3>${rows([1,2,3,4].map(k=>`${next} ${k}`),true)}`:'');
+}
+
+const cells={};
+function mk(x,y,html){const c=document.createElement('div');c.className='cell';c.dataset.x=x;c.dataset.y=y;c.innerHTML=`<section class="scr">${html}</section>`;world.append(c);cells[x+','+y]=c}
+mk(0,0,progScreen());
+NAV.forEach((n,y)=>{mk(1,y,topScreen(n));(n.d||[]).forEach((_,i)=>mk(i+2,y,detail(n,i)))});
+const MAXX=1+Math.max(...NAV.map(n=>(n.d||[]).length));
+const cur=()=>st.x===0?cells['0,0']:cells[st.x+','+st.y];
+
+let navH='<button type="button" class="prog" id="progBtn"><span id="progN"></span><small>Switch</small></button>',ni=0;
+NAV.forEach((n,y)=>{if(n.h)navH+=`<p class="nh" style="--i:${ni++}">${esc(n.h)}</p>`;navH+=`<button type="button" class="ni" data-y="${y}" style="--i:${ni++}">${esc(n.t)}<span class="yn">Y ${y}</span></button>`});
+nav.innerHTML=navH;
+$('dp').innerHTML=APPS.map(a=>`<button type="button" class="at" role="menuitem" data-app="${esc(a)}"><i></i>${esc(a)}</button>`).join('');
+mini.innerHTML='<i class="mc root" data-k="0"></i>'+NAV.map((n,y)=>[1,...(n.d||[]).map((_,i)=>i+2)].map(x=>`<i class="mc" data-k="${x},${y}" style="grid-column:${x+1};grid-row:${y+1}"></i>`).join('')).join('');
+
+function place(){for(const k in cells){const c=cells[k],x=+c.dataset.x,y=x?+c.dataset.y:st.y;c.style.width=W+'px';c.style.height=H+'px';c.style.transform=`translate(${x*W}px,${y*H}px)`}world.style.width=(MAXX+1)*W+'px';world.style.height=NAV.length*H+'px'}
+function cam(ms){world.style.transitionDuration=ms+'ms';world.style.transform=`translate3d(${-st.x*W}px,${-st.y*H}px,0)`}
+function setChip(c,label){const s=c.querySelector('.stc');const d=st.done[label];if(s)s.innerHTML=chip(d||st.stat[label]||'Active');const b=c.querySelector('[data-z]');if(b)b.disabled=!!d}
+
+function go(nx,ny,kind,info){
+  const dx=nx-st.x,dy=ny-st.y;if(!dx&&!dy)return;
+  st.x=nx;st.y=ny;
+  if(nx>0)cells['0,0'].style.transform=`translate(0px,${ny*H}px)`;
+  const c=cur();for(const k in cells)cells[k].inert=cells[k]!==c;
+  cam(RM?0:Math.round(Math.min(820,340+160*Math.hypot(dx,dy))));
+  ui(kind,info,dy);
+  if(kind[0]==='X')c.querySelector('.ttl').focus({preventScroll:true});
+}
+function enterProg(n){st.prog=n;st.path=[];document.querySelectorAll('.pn').forEach(e=>e.textContent=n);nav.classList.remove('idle');nav.classList.add('enter');setTimeout(()=>nav.classList.remove('enter'),900);go(1,st.y,'X+',n)}
+function deeper(label,s){const nx=st.x+1,c=cells[nx+','+st.y];if(st.x<1||!c)return;if(s&&!st.stat[label])st.stat[label]=s;st.path.length=nx;st.path[nx]=label;c.querySelector('.ttl').textContent=label;setChip(c,label);c.querySelector('.scr').scrollTop=0;go(nx,st.y,'X+',label)}
+function back(to=st.x-1){if(st.x===0||to<0||to>=st.x)return;if(to===0)nav.classList.add('idle');go(to,st.y,'X-',to===0?'the program list':to===1?NAV[st.y].t:st.path[to])}
+function navTo(y){if(st.x===0||y<0||y>=NAV.length)return;if(y===st.y){if(st.x>1)back(1);return}st.path.length=2;go(1,y,st.x>1?'XY':'Y',NAV[y].t)}
+
+function crumbs(kind,dy){
+  const L=[{t:'All programs',c:'0'}];
+  if(st.x>=1){L.push({t:st.prog,c:'p'},{t:NAV[st.y].t,c:'1'});for(let k=2;k<=st.x;k++)L.push({t:st.path[k],c:String(k)})}
+  bc.innerHTML=L.map((c,i)=>{const a=kind==='X+'&&i>=crumbN?'cx':(kind==='Y'||kind==='XY')&&c.c==='1'?(dy>0?'cyd':'cyu'):'';return `${i?'<span class="sep" aria-hidden="true">/</span>':''}<button type="button" class="cr ${a}" data-c="${c.c}"${i===L.length-1?' aria-current="page"':''}>${esc(c.t)}</button>`}).join('');
+  crumbN=L.length;bc.scrollLeft=bc.scrollWidth;
+}
+function ui(kind,info,dy=0){
+  const other=st.app!=='Programs';
+  if('X+ X- Y XY'.includes(kind))crumbs(kind,dy);
+  nav.querySelectorAll('.ni').forEach(b=>{const on=st.x>0&&+b.dataset.y===st.y;b.toggleAttribute('aria-current',on);if(on)b.setAttribute('aria-current','page')});
+  $('progN').textContent=st.x>0?st.prog:'No program open';
+  const a=nav.querySelector('.ni[aria-current]');if(a&&kind!=='init')a.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('co').innerHTML=other?`<span>Plane: ${esc(st.app)}</span>`:`<span><b>X</b>${st.x}</span><span><b>Y</b>${st.x?st.y:'–'}</span><span class="${st.z?'zon':''}"><b>Z</b>${st.z?1:0}</span>`;
+  const ar=dy>0?'↓':'↑';
+  $('mv').textContent={'X+':`X → deeper into ${info}. The breadcrumb grows to the right.`,'X-':`X ← back to ${info}.`,'Y':`Y ${ar} left nav to ${info}. Same depth, new section.`,'XY':`Y ${ar} left nav to ${info}. X resets to the section's first screen.`,'Z+':`Z ↑ ${info} sits on top. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'init':info}[kind];
+  hud.classList.toggle('dim',other);
+  mini.querySelectorAll('.mc').forEach(m=>{const k=m.dataset.k;let c='';if(k==='0')c=st.x===0?'here':'trail';else{const[x,y]=k.split(',').map(Number);if(y===st.y&&x<=st.x)c=x===st.x?'here':'trail'}m.className=`mc${k==='0'?' root':''} ${c}${c==='here'&&st.z?' zr':''}`});
+}
+
+function openZ(key){
+  const z=Z[key],label=st.x>=2?st.path[st.x]:NAV[st.y].t;
+  st.z={key,label};lastFocus=document.activeElement;
+  $('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;
+  const s=$('zs');$('zr').hidden=!z.r;
+  s.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
+  $('zc').disabled=!!z.r;
+  $('z').classList.add('on');document.body.classList.add('zon');$('app').inert=true;
+  ui('Z+',z.a);setTimeout(()=>(z.r?s:$('zx')).focus(),60);
+}
+function closeZ(ok){
+  if(!st.z)return;const{key,label}=st.z,z=Z[key];st.z=null;
+  $('z').classList.remove('on');document.body.classList.remove('zon');$('app').inert=false;
+  if(ok){if(z.after){st.done[label]=z.after;setChip(cur(),label);document.querySelectorAll(`[data-go="${CSS.escape(label)}"] .chip`).forEach(e=>e.outerHTML=chip(z.after))}toast(`${z.m(label)}. Sample only, nothing changed.`)}
+  ui('Z-',ok?`${z.a} confirmed, back on the plane.`:'Cancelled, back on the plane.');
+  if(lastFocus&&!lastFocus.disabled)lastFocus.focus({preventScroll:true});else cur().querySelector('.ttl').focus({preventScroll:true});
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function dp(open){$('dp').classList.toggle('on',open);$('dial').setAttribute('aria-expanded',open);if(open)$('dp').querySelector('[aria-current]').focus()}
+function switchApp(a){
+  dp(false);if(a===st.app)return;st.app=a;$('appName').textContent=a;
+  $('dp').querySelectorAll('.at').forEach(b=>b.toggleAttribute('aria-current',b.dataset.app===a));
+  const other=a!=='Programs';$('stage').classList.toggle('other',other);$('pa').inert=other;$('pb').inert=!other;
+  if(other){$('pbT').textContent=a;bc.innerHTML='';crumbN=0;ui('P',`New app, new plane: ${a}. Its map starts fresh.`)}
+  else{crumbN=0;crumbs('X+');ui('P','Back on the Programs plane, where you left it.')}
+}
+
+world.addEventListener('click',e=>{const t=e.target.closest('[data-prog],[data-go],[data-y],[data-z]');if(!t||t.disabled)return;
+  if(t.dataset.prog)enterProg(t.dataset.prog);else if(t.dataset.go)deeper(t.dataset.go,t.dataset.s);else if(t.dataset.y)navTo(+t.dataset.y);else openZ(t.dataset.z)});
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='progBtn')back(0);else navTo(+b.dataset.y)});
+bc.addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;const c=b.dataset.c;
+  if(c==='p'){st.y===0?back(1):navTo(0)}else back(+c)});
+$('dial').addEventListener('click',e=>{e.stopPropagation();dp(!$('dp').classList.contains('on'))});
+$('dp').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)switchApp(b.dataset.app)});
+document.addEventListener('click',e=>{if(!e.target.closest('#dp'))dp(false)});
+$('pbBack').addEventListener('click',()=>switchApp('Programs'));
+$('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttribute('aria-pressed',!hud.hidden)});
+$('zx').addEventListener('click',()=>closeZ(false));
+$('zc').addEventListener('click',()=>closeZ(true));
+$('zs').addEventListener('change',e=>{$('zc').disabled=!e.target.value});
+document.addEventListener('keydown',e=>{
+  if(st.z){if(e.key==='Escape'){e.preventDefault();closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
+  if(e.key==='Escape'&&$('dp').classList.contains('on')){dp(false);$('dial').focus();return}
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey||st.app!=='Programs')return;
+  const inNav=nav.contains(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(st.x===0)return;e.preventDefault();navTo(st.y+(e.key==='ArrowDown'?1:-1));if(inNav)nav.querySelector('.ni[aria-current]')?.focus({preventScroll:true})}
+  else if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();back()}
+  else if(e.key==='ArrowRight'){const f=cur().querySelector('[data-go],[data-prog]');if(f){e.preventDefault();f.click()}}
+  else if(e.key==='m'||e.key==='M')$('mapT').click();
+});
+
+const ro=new ResizeObserver(()=>{W=vp.clientWidth;H=vp.clientHeight;place();cam(0)});
+ro.observe(vp);
+$('dp').querySelector('[data-app="Programs"]').setAttribute('aria-current','true');
+for(const k in cells)cells[k].inert=cells[k]!==cur();
+crumbs('init');ui('init','You are in Program A, Accounts. Use the left nav to move on Y, or open a row to go deeper on X.');
+}
+</script>
+</body>
+</html>
