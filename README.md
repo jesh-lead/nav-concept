@@ -2,7 +2,7 @@
 
 A clickable blockout prototype of a spatial navigation model for an app shell:
 
-- **X** goes deeper: opening a row slides right and the breadcrumb grows to the right. One step back slides left; a breadcrumb jump of two or more steps pushes the screen in from the left instead of panning past each one.
+- **X** goes deeper: opening a row pushes the next screen in from the right and the breadcrumb grows to the right. Going back, by one step or a breadcrumb jump, pushes in from the left.
 - **Y** is the left nav: picking a section pushes the new screen in from above or below, depending on where the item sits in the nav, instead of panning past the sections in between.
 - **Z** is layers. Z 0 is the screens. Z 1 is the left nav, a translucent glass panel that floats above the screens, so they show through it as they move. Z 2 is the top layer: confirm dialogs, error states and modals, always over a scrim, while X and Y hold.
 - The **grid button** opens the app menu; each app is its own plane with its own left nav and map. The Programs list and Home have no left nav.
