@@ -10,11 +10,14 @@ A clickable blockout prototype of a spatial navigation model for an app shell:
 - **Case Management** is its own app, right after Home in the app menu, and the Assigned cases card on Home opens it. It is one list of cases with no left nav; opening a case goes deeper on X. Sanctions no longer has a Cases section: escalating an alert opens a case in Case Management.
 - Where there is no left nav, hovering, focusing or tapping the nav button shows a tooltip saying so.
 - In a program's left nav, the program box shows the program and a circular-arrows switch icon at its far right, which goes back to the program list. Hovering or focusing the icon shows "Switch program" in a tooltip, and screen readers hear the same name. Phones still show no switch.
+- **Notifications**: the bell in the top bar shows the unread count. Hovering it peeks a glass panel on the right, the mirror of the left nav (same glass, same fade and timing), floating over the screen without pushing it. Clicking the bell keeps the panel open until the bell is clicked again or Esc. Each notification (sample items: a case assigned, an alert to review, a wire waiting for approval, an API key rotation, a sweep that ran) opens its record in one move, like a search result, and is marked read. ↑ ↓ move through the list.
+- **Help**: hovering or focusing the help icon shows "Get help" in a tooltip. Clicking it opens a small help card with placeholder links (Getting started, Keyboard shortcuts, Contact support); Esc, a click elsewhere or a second click closes it.
+- The bell and help icons are hidden on phones, like the other top-bar icons.
 - The **grid button** opens the app menu; each app is its own plane with its own left nav and map. My Profile is not in the app menu: the avatar in the top bar opens it (with a blue ring while you are there), and search still finds it. The prototype opens on Home. Home, Case Management, My Profile and the Programs list have no left nav.
 
 Light mode in the shell colours of the design file, with Inter standing in for Lead Sans. One self-contained `index.html`, no build step. All screens are blockouts and all data is sample data. The Liquidity and Sanctions left navs are placeholders.
 
-Keys: ⌘K or Ctrl+K search, ↑ ↓ left nav, → open, ← back, Esc closes a Z dialog, ⌘Z or Ctrl+Z undoes the last confirm while its toast shows, M toggles the map.
+Keys: ⌘K or Ctrl+K search, ↑ ↓ left nav, → open, ← back, Esc closes a Z dialog, the notifications panel or the help card, ⌘Z or Ctrl+Z undoes the last confirm while its toast shows, M toggles the map.
 
 The map card (X, Y and Z position, layers and keys) is hidden at start; the Map button in the top bar shows it.
 

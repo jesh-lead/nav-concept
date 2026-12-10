@@ -38,6 +38,7 @@ svg{display:block;flex:none}
 .t-tt{position:absolute;top:calc(100% + 8px);left:0;z-index:70;transform:scale(var(--tt-scale));transform-origin:18px 0;width:max-content;max-width:min(440px,calc(100vw - 64px));text-wrap:balance;padding:8px 12px;border-radius:8px;background:var(--tt-bg);color:var(--tt-fg);font-size:12px;line-height:16px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px 0 rgba(0,0,0,.05),0 4px 42px 0 rgba(0,0,0,.06);opacity:0;pointer-events:none;transition:opacity var(--tt-out-dur) var(--tt-out-ease),transform var(--tt-out-dur) var(--tt-out-ease)}
 .t-tt::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px}
 .t-tt.end{left:auto;right:0;transform-origin:calc(100% - 14px) 0}
+.t-tt-wrap:has(> [aria-expanded=true]) > .t-tt{opacity:0!important;pointer-events:none!important;transition-delay:0s!important}
 .t-tt-wrap.css:hover:not(.esc) .t-tt,.t-tt-wrap.css:not(.esc) .t-tt-trigger:focus-visible + .t-tt,
 .t-tt.on{opacity:1;transform:scale(1);pointer-events:auto;transition-duration:var(--tt-in-dur);transition-timing-function:var(--tt-in-ease);transition-delay:var(--tt-delay)}
 @media (prefers-reduced-motion:reduce){.t-tt{transition:none!important}}
@@ -84,6 +85,33 @@ svg{display:block;flex:none}
 .ami .ck{display:none}
 .ami[aria-checked=true] .ck{display:block}
 .amd{height:1px;background:var(--line);margin:4px 8px}
+/* Notifications: a glass panel on the right, the left nav's mirror. Hovering the bell peeks it over the screen; clicking
+   keeps it open, still floating, until the bell is clicked again or Esc. Same glass, fade and 4 px shift on the push timing. */
+.nb{position:relative}
+.badge{position:absolute;top:3px;right:2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--red);color:#fff;font:600 10px/16px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.badge:empty{display:none}
+.np{position:absolute;top:calc(100% + 1px);right:0;height:calc(100dvh - 56px);width:320px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:linear-gradient(200deg,rgba(255,255,255,.62),rgba(255,255,255,.34));-webkit-backdrop-filter:blur(7px) saturate(1.8);backdrop-filter:blur(7px) saturate(1.8);border-left:1px solid rgba(216,219,245,.95);box-shadow:inset 1px 0 0 rgba(255,255,255,.7),-6px 0 28px rgba(27,28,53,.08);transition:opacity var(--push-dur) var(--push-ease),transform var(--push-dur) var(--push-ease),visibility 0s linear 0s}
+.np:not(.on){opacity:0;transform:translateY(-4px);visibility:hidden;pointer-events:none;transition:opacity var(--push-dur) var(--push-ease),transform var(--push-dur) var(--push-ease),visibility 0s linear var(--push-dur)}
+.nph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0 4px 8px}
+.nph b{font-size:16px;line-height:24px;font-weight:500;color:var(--ink)}
+.nph small{font-size:12px;line-height:16px;color:var(--ink3)}
+.npl{display:flex;flex-direction:column;gap:4px}
+.nit{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 8px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink2)}
+.nit:hover{background:rgba(240,244,254,.75)}
+.nit i{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:transparent}
+.nit.un i{background:var(--blue)}
+.nit span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nit b{font-size:14px;line-height:20px;font-weight:400;color:var(--ink)}
+.nit.un b{font-weight:500}
+.nit small{font-size:12px;line-height:16px;color:var(--ink2)}
+/* Help: a small card under the help icon, opening like the app menu */
+.hp{position:absolute;top:calc(100% + 12px);right:0;z-index:30;width:260px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(27,28,53,.10);display:flex;flex-direction:column;transition:opacity .18s var(--ease-io),transform .18s var(--ease-io),visibility 0s linear 0s}
+.hp:not(.on){opacity:0;transform:translateY(-4px);visibility:hidden;pointer-events:none;transition:opacity .18s var(--ease-io),transform .18s var(--ease-io),visibility 0s linear .18s}
+.hph{display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px}
+.hph b{font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.hph small{font-size:12px;line-height:16px;color:var(--ink3)}
+.hpl{padding:10px 12px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink);font-size:14px;line-height:20px}
+.hpl:hover{background:var(--bg)}
 .stage{position:relative;overflow:clip;background:var(--ground)}
 /* Z 2 open: everything under the scrim (top bar and screens) sinks back by --z-push; 1.2%, up from 1% */
 body.zon .app{transform:scale(var(--z-push))}
@@ -314,8 +342,9 @@ h1{font-size:28px;line-height:36px}
     <nav class="bc" id="bc" aria-label="Breadcrumb"></nav>
     <button class="mapb" id="mapT" type="button" aria-pressed="false">Map</button>
     <button class="search" id="srch" type="button" aria-label="Search" aria-keyshortcuts="Meta+K Control+K"><i id="isearch"></i><span>Search</span><kbd>⌘K</kbd></button>
-    <span class="tbi" id="ihelp" aria-hidden="true"></span>
-    <span class="tbi" id="ibell" aria-hidden="true"></span>
+    <span class="t-tt-wrap css" id="helpw"><button class="ib tbi" id="help" type="button" aria-label="Get help" aria-expanded="false" aria-controls="hp"><span id="ihelp"></span></button><span class="t-tt end" role="tooltip" aria-hidden="true">Get help</span><div class="hp" id="hp" aria-label="Help"><div class="hph"><b>Help</b><small>Placeholder links for this prototype</small></div><button type="button" class="hpl">Getting started</button><button type="button" class="hpl">Keyboard shortcuts</button><button type="button" class="hpl">Contact support</button></div></span>
+    <button class="ib tbi nb" id="bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="np"><span id="ibell"></span><span class="badge" id="nbadge" aria-hidden="true"></span></button>
+    <aside class="np" id="np" aria-label="Notifications"><div class="nph"><b>Notifications</b><small id="npc"></small></div><div class="npl" id="npl"></div></aside>
     <button class="av" id="avb" type="button" aria-label="My Profile">JN</button>
   </header>
   <div class="stage" id="stage"><div class="edge" id="edge" aria-hidden="true"></div></div>
@@ -324,7 +353,7 @@ h1{font-size:28px;line-height:36px}
 <aside class="hud" id="hud" aria-live="polite" hidden>
   <div class="co" id="co"></div>
   <div class="mv" id="mv"></div>
-  <div class="lay"><div id="L2" class="z2"><i></i>Z 2 · dialogs, errors and search, over a scrim</div><div id="L1"><i></i>Z 1 · left nav, glass</div><div id="L0" class="lit"><i></i>Z 0 · screens</div></div>
+  <div class="lay"><div id="L2" class="z2"><i></i>Z 2 · dialogs, errors and search, over a scrim</div><div id="L1"><i></i>Z 1 · left nav and notifications, glass</div><div id="L0" class="lit"><i></i>Z 0 · screens</div></div>
   <div class="mapw" aria-hidden="true"><span></span><span>X deeper →</span><span class="ay">Y left nav →</span><div class="mini" id="mini"></div></div>
   <div class="lg">Keys: ⌘K search, ↑ ↓ left nav, → open, ← back, Esc closes Z, ⌘Z undo, M map. Sample data and blockout screens. Liquidity and Sanctions navs are placeholders.</div>
   <div class="ldg"><button class="t-toggle" id="ldOn" type="button" role="switch" aria-checked="false" data-on="false"><span class="t-toggle-thumb"></span></button><label for="ldOn">Loading</label><div class="lseg" id="ldLen" role="radiogroup" aria-label="Load length"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-ms="600">0.6 s</button><button type="button" role="radio" aria-checked="true" tabindex="0" data-ms="1200">1.2 s</button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-ms="2000">2 s</button></div></div>
@@ -367,7 +396,7 @@ liquidity:sv(24,`<path d="M12 2.25A9.75 9.75 0 1 0 21.75 12 9.76 9.76 0 0 0 12 2
 sanctions:sv(24,`<path d="M16.28 9.22a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 0 1-1.06 0l-2.25-2.25a.75.75 0 0 1 1.06-1.06l1.72 1.72 4.72-4.72a.75.75 0 0 1 1.06 0ZM21.75 12A9.75 9.75 0 1 1 12 2.25 9.76 9.76 0 0 1 21.75 12Zm-1.5 0A8.25 8.25 0 1 0 12 20.25 8.26 8.26 0 0 0 20.25 12Z" fill="#1B1C35"/>`),
 cases:sv(24,`<path d="M9 3.75h6c.83 0 1.5.67 1.5 1.5V6.75h3c.83 0 1.5.67 1.5 1.5v10.5c0 .83-.67 1.5-1.5 1.5h-15c-.83 0-1.5-.67-1.5-1.5V8.25c0-.83.67-1.5 1.5-1.5h3V5.25c0-.83.67-1.5 1.5-1.5Z" stroke="#1B1C35" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 6.75V5.25h6v1.5M3 12.75h18M10.5 12.75v1.5h3v-1.5" stroke="#1B1C35" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`),
 profile:sv(24,`<path d="M21.65 19.88a10.6 10.6 0 0 0-6.2-5.08 6.75 6.75 0 1 0-6.9 0 10.6 10.6 0 0 0-6.2 5.08.75.75 0 1 0 1.3.75C5.42 17.57 8.54 15.75 12 15.75s6.58 1.82 8.35 4.88a.75.75 0 1 0 1.3-.75ZM6.75 9A5.25 5.25 0 1 1 12 14.25 5.26 5.26 0 0 1 6.75 9Z" fill="#1B1C35"/>`)};
-$('grid').innerHTML=`<span class="t-icon-swap" id="gsw" data-state="a"><span class="t-icon" data-icon="a">${IC.grid}</span><span class="t-icon" data-icon="b">${IC.close}</span></span>`;$('tog').innerHTML=`<span class="t-icon-swap" id="tsw" data-state="a"><span class="t-icon" data-icon="a">${IC.sidebar}</span><span class="t-icon" data-icon="b">${IC.sidebarFilled}</span></span>`;$('isearch').outerHTML=IC.search;$('isearch2').outerHTML=IC.search;$('ihelp').innerHTML=IC.help;$('ibell').innerHTML=IC.bell;
+$('grid').innerHTML=`<span class="t-icon-swap" id="gsw" data-state="a"><span class="t-icon" data-icon="a">${IC.grid}</span><span class="t-icon" data-icon="b">${IC.close}</span></span>`;$('tog').innerHTML=`<span class="t-icon-swap" id="tsw" data-state="a"><span class="t-icon" data-icon="a">${IC.sidebar}</span><span class="t-icon" data-icon="b">${IC.sidebarFilled}</span></span>`;$('isearch').outerHTML=IC.search;$('isearch2').outerHTML=IC.search;$('ihelp').outerHTML=IC.help;$('ibell').outerHTML=IC.bell;
 
 const APPS=[
 {id:'home',name:'Home',desc:'Your work, cases and search across all apps',ic:'home',root:'home'},
@@ -594,7 +623,7 @@ function ui(kind,info,dy=0){
   stage.classList.toggle('canpeek',canPeek());
   $('co').innerHTML=`<span><b>X</b>${s.x}</span><span><b>Y</b>${a.nav&&s.x>0?s.y:'–'}</span><span class="${zOn()?'zon':''}"><b>Z</b>${zOn()?2:0}</span>`;
   $('mv').textContent={'X+':`X → deeper into ${info}. It pushes in from the right and the breadcrumb grows.`,'X-':`X ← back to ${info}. It pushes in from the left.`,'Y':`Y ${ar} left nav to ${info}. It pushes in from ${dy>0?'below':'above'}; same depth.`,'XY':`Y ${ar} left nav to ${info}, pushing in from ${dy>0?'below':'above'}. X resets to the section's first screen.`,'Z+':`Z ↑ ${info} rises to the top layer, over a scrim. X and Y hold.`,'Z-':`Z ↓ ${info}`,'P':info,'N':info,'U':info,'J':info,'init':info}[kind];
-  $('L1').classList.toggle('lit',navOn()||peeking());$('L2').classList.toggle('lit',zOn());
+  $('L1').classList.toggle('lit',navOn()||peeking()||npOn());$('L2').classList.toggle('lit',zOn());
   mini.querySelectorAll('.mc').forEach(m=>{const k=m.dataset.k;let c='';if(k==='0')c=s.x===0?'here':'trail';else{const[x,y]=k.split(',').map(Number);if(y===s.y&&x<=s.x&&s.x>0)c=x===s.x?'here':'trail'}m.className=`mc ${c}${c==='here'&&zOn()?' zr':''}`});
   $('am').querySelectorAll('.ami').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.app===cur)));
   if(cur==='me')$('avb').setAttribute('aria-current','page');else $('avb').removeAttribute('aria-current');
@@ -602,7 +631,7 @@ function ui(kind,info,dy=0){
 function openZ(key,i,rev){
   const z=rev?Z[key][i].u:Z[key][i],s=st(),a=A(),label=s.x>=(a.nav?2:1)?s.path[s.x]:a.nav[s.y].t;
   $('zd').hidden=false;zIdle();
-  peek(false);hideToast();zs={key,i,label,rev:!!rev};lastFocus=document.activeElement;
+  peek(false);npShow(false);helpMenu(false);hideToast();zs={key,i,label,rev:!!rev};lastFocus=document.activeElement;
   $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
   const sel=$('zs');$('zr').hidden=!z.r;sel.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
   $('zc').className='btn '+(z.err||z.pri?'pri':'dan');$('zc').disabled=!!z.r;
@@ -706,7 +735,7 @@ function findAny(){
   openSearch();
 }
 function openSearch(){
-  if(zs)return;peek(false);hideToast();menu(false);
+  if(zs)return;peek(false);npShow(false);helpMenu(false);hideToast();menu(false);
   sOpen=true;lastFocus=document.activeElement;
   $('zd').hidden=true;const sp=$('sp');clearTimeout(spt);sp.hidden=false;sp.classList.remove('is-closing');void sp.offsetWidth;sp.classList.add('is-open');
   $('z').classList.add('on');document.body.classList.add('zon');$('app').inert=true;
@@ -727,25 +756,25 @@ function prepRecord(id,x,y,label){
   const row=p.el.querySelector(`[data-go="${CSS.escape(label)}"]`);if(row&&!s.stat[label])s.stat[label]=row.dataset.s;
   s.path.length=x;s.path[x]=label;c.querySelector('.ttl').textContent=label;setChip(c,label,id);c.querySelector('.pg').scrollTop=0;
 }
-function jump(t){
+function jump(t,via='Search'){
   const a=APPS.find(x=>x.id===t.app),name=t.label||(t.x?a.nav[t.y].t:a.name);
-  if(t.x===undefined){if(t.app===cur)return;switchApp(t.app,{focus:true,msg:`Search → ${a.name}: one move, a new plane.`});return}
+  if(t.x===undefined){if(t.app===cur)return;switchApp(t.app,{focus:true,msg:`${via} → ${a.name}: one move, a new plane.`});return}
   if(t.app!==cur){
     const s=S[t.app],p=PL[t.app];
     if(t.label)prepRecord(t.app,t.x,t.y,t.label);else s.path.length=Math.min(s.path.length,t.x+1);
     s.x=t.x;s.y=t.y;if(p.cells['0,0']&&a.nav)p.cells['0,0'].style.transform=`translate(0px,${t.y*(H+G)}px)`;
     inertAll(t.app);cam(p,0);navState(t.app);
-    switchApp(t.app,{focus:true,msg:`Search → ${name}: one move. A new plane lands straight on it.`});return;
+    switchApp(t.app,{focus:true,msg:`${via} → ${name}: one move. A new plane lands straight on it.`});return;
   }
   const s=st(),p=pl();
   if(s.x===t.x&&s.y===t.y){
     if(!t.label||s.path[t.x]===t.label)return;
     settlePush(p);prepRecord(cur,t.x,t.y,t.label);const c=cellOf(cur),bx=s.x*(W+G),by=s.y*(H+G);
     c.animate([{transform:`translate(${bx+PUSH.dist}px,${by}px)`,opacity:0},{transform:`translate(${bx}px,${by}px)`,opacity:1}],{duration:RM?0:PUSH.dur,easing:PUSH.ease});load(c);
-    ui('J',`Search → ${name}: one move. It pushes in from the right in place.`);c.querySelector('.ttl').focus({preventScroll:true});return;
+    ui('J',`${via} → ${name}: one move. It pushes in from the right in place.`);c.querySelector('.ttl').focus({preventScroll:true});return;
   }
   if(t.label)prepRecord(cur,t.x,t.y,t.label);else s.path.length=Math.min(s.path.length,2);
-  const dy=t.y-s.y;go(t.x,t.y,'J',`Search → ${name}: one move. It pushes in${dy&&s.x?` from ${dy>0?'below':'above'}`:' from the right'}.`,s.x===0||!dy?'x':'y');
+  const dy=t.y-s.y;go(t.x,t.y,'J',`${via} → ${name}: one move. It pushes in${dy&&s.x?` from ${dy>0?'below':'above'}`:' from the right'}.`,s.x===0||!dy?'x':'y');
 }
 function pick(n){
   const r=sres[n];if(!r)return;const e=r.e,from=sfrom;
@@ -763,7 +792,30 @@ function searchKeys(e){
   else if(e.key==='Enter'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else{if(sPend)runSearch(e.target.id);pick(sact)}}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(e.target.id==='sq')closeSearch();else{e.target.value='';homeResults(false)}}
 }
-function menu(open){$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)($('am').querySelector('[aria-checked=true]')||$('am').querySelector('.ami')).focus()}
+/* Notifications: sample items; each opens its record in one move, like a search result, and is then read */
+const NOTES=[
+  {t:'Case 3 was assigned to you',w:'5 min ago',un:1,go:{app:'cases',x:1,y:0,label:'Case 3'}},
+  {t:'Alert 7 needs review',w:'18 min ago',un:1,go:{app:'sanc',x:2,y:0,label:'Alert 7'}},
+  {t:'Wire 2 is waiting for approval',w:'1 h ago',un:1,go:{app:'rails',x:2,y:1,label:'Wire 2'}},
+  {t:'The API key rotation is due in 7 days',w:'3 h ago',un:0,go:{app:'programs',x:1,y:APPS.find(a=>a.id==='programs').nav.findIndex(n=>n.t==='API settings')}},
+  {t:'Sweep 4 ran',w:'Yesterday',un:0,go:{app:'liq',x:2,y:2,label:'Sweep 4'}}];
+const noteWhere=g=>{const a=APPS.find(x=>x.id===g.app);return a.list?a.name:`${a.name} › ${a.nav[g.y].t}`};
+function notes(){
+  const n=NOTES.filter(x=>x.un).length;
+  $('npl').innerHTML=NOTES.map((x,i)=>`<button type="button" class="nit${x.un?' un':''}" data-n="${i}" aria-label="${x.un?'Unread. ':''}${esc(x.t)}. ${esc(noteWhere(x.go))}, ${esc(x.w)}"><i></i><span><b>${esc(x.t)}</b><small>${esc(noteWhere(x.go))} · ${esc(x.w)}</small></span></button>`).join('');
+  $('nbadge').textContent=n||'';$('npc').textContent=n?`${n} unread`:'All read';$('bell').setAttribute('aria-label',n?`Notifications, ${n} unread`:'Notifications');
+}
+let npT=0,npPin=false;
+const npOn=()=>$('np').classList.contains('on');
+function npShow(on,pin=false){
+  clearTimeout(npT);if(on&&zOn())return;
+  if(on)helpMenu(false);
+  $('np').classList.toggle('on',on);npPin=on&&pin;$('bell').setAttribute('aria-expanded',String(npPin));
+  $('L1').classList.toggle('lit',navOn()||peeking()||on);
+}
+const npSoon=(on,ms)=>{clearTimeout(npT);npT=setTimeout(()=>npShow(on),ms)};
+function helpMenu(open){const h=$('hp');if(open===h.classList.contains('on'))return;h.classList.toggle('on',open);$('help').setAttribute('aria-expanded',String(open));if(open){npShow(false);h.querySelector('.hpl').focus()}}
+function menu(open){if(open){npShow(false);helpMenu(false)}$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)($('am').querySelector('[aria-checked=true]')||$('am').querySelector('.ami')).focus()}
 function switchApp(id,opt={}){
   menu(false);if(id===cur)return;
   clearTimeout(peekT);const o=PL[cur];o.el.classList.remove('on','peek');o.el.classList.add('gone');o.el.inert=true;
@@ -800,7 +852,7 @@ stage.addEventListener('mouseover',e=>{if(peeking()&&e.target.closest('.plane.on
 stage.addEventListener('mouseout',e=>{const l=e.target.closest('.plane.on .left');if(l&&peeking()&&!l.contains(e.relatedTarget)&&e.relatedTarget!==$('edge'))peekSoon(false,300)});
 $('grid').addEventListener('click',e=>{e.stopPropagation();menu(!$('am').classList.contains('on'))});
 $('am').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)switchApp(b.dataset.app)});
-document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false);if(!e.target.closest('#helpw'))helpMenu(false)});
 $('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttribute('aria-pressed',String(!hud.hidden))});
 $('zx').addEventListener('click',()=>closeZ(false));
 const ldR=[...$('ldLen').querySelectorAll('[role=radio]')],secs=ms=>`${ms/1000} s`;
@@ -813,6 +865,17 @@ $('ldLen').addEventListener('click',e=>{const b=e.target.closest('[role=radio]')
 $('ldLen').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const i=ldR.findIndex(r=>r.getAttribute('aria-checked')==='true');setLen(ldR[(i+d+ldR.length)%ldR.length],true)});
 $('tu').addEventListener('click',doUndo);
 $('srch').addEventListener('click',findAny);
+/* bell: hovering peeks the panel, clicking keeps it open (keyboard lands on the first item), clicking again closes it */
+notes();
+$('bell').addEventListener('mouseenter',()=>{if(!npPin&&!zOn())npSoon(true,60)});
+$('bell').addEventListener('mouseleave',()=>{if(!npPin&&npOn())npSoon(false,300);else if(!npPin)clearTimeout(npT)});
+$('np').addEventListener('mouseenter',()=>{if(!npPin)clearTimeout(npT)});
+$('np').addEventListener('mouseleave',e=>{if(!npPin&&e.relatedTarget!==$('bell')&&!$('bell').contains(e.relatedTarget))npSoon(false,300)});
+$('bell').addEventListener('click',e=>{if(npPin){npShow(false);return}npShow(true,true);if(e.detail===0)$('npl').querySelector('.nit')?.focus()});
+$('npl').addEventListener('click',e=>{const b=e.target.closest('.nit');if(!b)return;const x=NOTES[+b.dataset.n];x.un=0;notes();npShow(false);jump(x.go,'Notification')});
+/* help: a tooltip on hover and focus, and a placeholder card on click */
+$('help').addEventListener('click',()=>helpMenu(!$('hp').classList.contains('on')));
+$('hp').addEventListener('click',e=>{if(e.target.closest('.hpl')){helpMenu(false);$('help').focus();toast('Placeholder: help content is not part of this prototype.')}});
 $('avb').addEventListener('click',()=>switchApp('me',{focus:true,msg:'Avatar → My Profile: a new plane. It has no left nav.'}));
 $('sq').addEventListener('input',()=>typed('sq'));
 $('sq').addEventListener('keydown',searchKeys);
@@ -833,6 +896,9 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(!zs)findAny();return}
   if(sOpen){if(e.key==='Escape'){e.preventDefault();closeSearch()}else if(e.key==='Tab'){e.preventDefault();$('sq').focus()}return}
   if(e.key==='Escape'){tip(false);document.querySelectorAll('.t-tt-wrap.css').forEach(w=>{if(w.matches(':hover')||w.contains(document.activeElement))w.classList.add('esc')})}
+  if(!zs&&$('hp').classList.contains('on')){if(e.key==='Escape'){helpMenu(false);$('help').focus();$('helpw').classList.add('esc');return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const f=[...$('hp').querySelectorAll('.hpl')],i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus();return}}
+  if(!zs&&e.key==='Escape'&&npOn()){const inside=$('np').contains(document.activeElement);npShow(false);if(inside)$('bell').focus();return}
+  if($('np').contains(e.target)&&/^Arrow/.test(e.key)){e.preventDefault();if(e.key==='ArrowDown'||e.key==='ArrowUp'){const f=[...$('npl').querySelectorAll('.nit')],i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus()}return}
   if(!zs&&e.key==='Escape'&&peeking()){peek(false);return}
   if(zs){if(e.key==='Escape'){e.preventDefault();if(!zBusy)closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
   if($('am').classList.contains('on')){if(e.key==='Escape'){menu(false);$('grid').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const f=[...$('am').querySelectorAll('.ami')];const i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus()}return}
