@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case Management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position, and its Loading switch makes every screen, app switch, search and confirm wait a set time while a dot matrix loader and skeleton rows stand in for the content.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case Management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position, and its Loading switch makes every screen, app switch, search and confirm wait a set time: skeleton rows stand in for a screen's content, and a dot matrix loader shows in search and on the confirm button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -236,11 +236,6 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .skh{background:var(--bg);border-radius:11px 11px 0 0}
 .skr{background:var(--line)}
 .skl{border-radius:4px;background:var(--line)}
-/* while a screen loads, the dots sit after its title, centred on the title's line */
-.ld .ttl{display:inline-block;vertical-align:top}
-.hl{display:inline-grid;vertical-align:top;margin:16px 0 0 12px}
-.t-skel .hl{transition:opacity var(--reveal-dur) var(--reveal-ease)}
-.t-skel.is-revealed .hl{opacity:0}
 .sload{display:flex;align-items:center;gap:12px;padding:12px 10px;color:var(--ink2)}
 .btn.busy{position:relative;color:transparent!important}
 .btn.busy .t-matrix{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--matrix-base:rgba(255,255,255,.35);--matrix-active:#fff}
@@ -284,7 +279,6 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .ph{padding:calc(var(--pt,0px) + 20px) 16px 16px}
 .cell.nv .ph{--pt:var(--nh)}
 h1{font-size:28px;line-height:36px}
-.hl{margin-top:11px}
 .pb{padding:16px}
 .th,.tr,.p4 .th,.p4 .tr{grid-template-columns:minmax(0,1fr) auto 20px}
 .c3{display:none}
@@ -450,8 +444,8 @@ document.querySelectorAll('.pn2').forEach(e=>e.textContent=S.programs.scope);
 $('am').innerHTML=APPS.map(a=>a.sep?'<div class="amd" role="separator"></div>':`<button type="button" class="ami" role="menuitemradio" aria-checked="false" data-app="${a.id}"><span class="tile">${IC[a.ic]}</span><span class="tx"><b>${esc(a.name)}</b>${a.desc?`<small>${esc(a.desc)}</small>`:''}</span>${IC.check}</button>`).join('');
 
 /* Loading: off until the map card's switch turns it on. Each load shows the screen's skeleton, shaped from the screen's
-   own layout, with the Matrix dot loader after the title for LOAD.ms; then the content cross-fades in
-   (transitions.dev Skeleton loader and reveal). Search results and confirm buttons wait the same length. */
+   own layout, for LOAD.ms; the title shows at once. Then the content cross-fades in (transitions.dev Skeleton loader
+   and reveal). Search results and confirm buttons wait the same length, with the Matrix dot loader. */
 const LOAD={on:false,ms:1200},MCYC=parseFloat(RS.getPropertyValue('--matrix-cycle'))||1200,REVEAL=parseFloat(RS.getPropertyValue('--reveal-dur'))||400;
 const M_CORNERS=[0,3,12,15];
 /* transitions.dev Matrix dot loader: sixteen dots, the variant is a delay table. Scan: col * cycle/10. Square: all sixteen dots show */
@@ -482,14 +476,14 @@ function skeleton(pg){
 }
 function unload(c){
   if(!c||!c._ld)return;clearTimeout(c._ld.t);c._ld=null;const pg=c.querySelector('.pg');
-  pg.querySelectorAll('.t-skel-skeleton,.hl').forEach(e=>e.remove());pg.classList.remove('t-skel','is-revealed','is-resetting');pg.removeAttribute('aria-busy');
-  c.classList.remove('ld');c.querySelector('.pb').inert=false;
+  pg.querySelectorAll('.t-skel-skeleton').forEach(e=>e.remove());pg.classList.remove('t-skel','is-revealed','is-resetting');pg.removeAttribute('aria-busy');
+  c.querySelector('.pb').inert=false;
 }
 function load(c){
   if(!LOAD.on||!c)return;unload(c);
   const pg=c.querySelector('.pg'),pb=pg.querySelector('.pb'),L=c._ld={t:0};
   const sk=skeleton(pg);pg.classList.add('t-skel','is-resetting');pg.append(sk);
-  c.querySelector('.ttl').after(matrix('hl'));c.classList.add('ld');pg.setAttribute('aria-busy','true');pb.inert=true;
+  pg.setAttribute('aria-busy','true');pb.inert=true;
   void pg.offsetWidth;pg.classList.remove('is-resetting');
   L.t=setTimeout(()=>{if(c._ld!==L)return;pg.classList.add('is-revealed');pb.inert=false;L.t=setTimeout(()=>{if(c._ld===L)unload(c)},RM?0:REVEAL+40)},LOAD.ms);
 }
@@ -791,7 +785,7 @@ $('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttr
 $('zx').addEventListener('click',()=>closeZ(false));
 const ldR=[...$('ldLen').querySelectorAll('[role=radio]')],secs=ms=>`${ms/1000} s`;
 function setLoad(on){LOAD.on=on;const t=$('ldOn');t.classList.add('is-init');t.dataset.on=String(on);t.setAttribute('aria-checked',String(on));
-  ui('U',on?`Loading on: screen moves, app switches, search and confirms show the Matrix dot loader for ${secs(LOAD.ms)}.`:'Loading off: screens, results and actions show at once.')}
+  ui('U',on?`Loading on: screen moves and app switches show skeleton rows, and search and confirms show the Matrix dot loader, for ${secs(LOAD.ms)}.`:'Loading off: screens, results and actions show at once.')}
 function setLen(b,focus){LOAD.ms=+b.dataset.ms;ldR.forEach(r=>{const on=r===b;r.setAttribute('aria-checked',String(on));r.tabIndex=on?0:-1});if(focus)b.focus();
   ui('U',`Each load lasts ${secs(LOAD.ms)}.${LOAD.on?'':' Turn Loading on to see it.'}`)}
 $('ldOn').addEventListener('click',()=>setLoad(!LOAD.on));

@@ -19,7 +19,7 @@ The map card (X, Y and Z position, layers and keys) is hidden at start; the Map 
 
 **Loading** is off at start. The Loading switch at the bottom of the map card turns it on, and the length control next to it sets each load to 0.6 s, 1.2 s (the default) or 2 s. While it is on:
 
-- Every screen move (X, Y, back, a search jump) and every app switch loads. The title shows at once with the Matrix dot loader after it, skeleton rows shaped from the screen's own layout stand in for the content, and then the content cross-fades in.
+- Every screen move (X, Y, back, a search jump) and every app switch loads. The title shows at once, skeleton rows shaped from the screen's own layout stand in for the content, and then the content cross-fades in.
 - Typing in search shows the loader in the results list until the results arrive. Enter while it is still loading takes the first result.
 - After Confirm, the confirm button shows the loader until the action completes, then the dialog closes. Cancel and Esc wait until then.
 
