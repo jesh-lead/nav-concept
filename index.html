@@ -29,8 +29,18 @@ svg{display:block;flex:none}
 .ib:hover,.ib[aria-expanded=true],.ib[aria-pressed=true]{background:var(--tint)}
 .ib:disabled,.ib[aria-disabled=true]{opacity:.3;cursor:default;background:none}
 /* tooltip on the nav button where there is no left nav */
-.tip{position:fixed;z-index:70;max-width:260px;padding:6px 10px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;line-height:16px;opacity:0;transform:translateY(-2px);visibility:hidden;pointer-events:none;transition:opacity .15s var(--ease-io),transform .15s var(--ease-io),visibility 0s linear .15s}
-.tip.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+/* transitions.dev Tooltip open/close: fades and scales in after a short delay, leaves at once. It opens below the nav
+   button, left-aligned to it, because the button sits on the top edge; long text wraps. A bridge over the gap keeps it
+   open while the pointer moves onto it. */
+:root{--tt-in-dur:150ms;--tt-out-dur:50ms;--tt-scale:0.98;--tt-delay:80ms;--tt-in-ease:ease-out;--tt-out-ease:ease-out;--tt-bg:#ffffff;--tt-fg:#2f2f2f}
+.t-tt-wrap{position:relative;display:inline-block}
+.top .t-tt-wrap{display:flex;flex:none}
+.t-tt{position:absolute;top:calc(100% + 8px);left:0;z-index:70;transform:scale(var(--tt-scale));transform-origin:18px 0;width:max-content;max-width:min(440px,calc(100vw - 64px));text-wrap:balance;padding:8px 12px;border-radius:8px;background:var(--tt-bg);color:var(--tt-fg);font-size:12px;line-height:16px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 6px 0 rgba(0,0,0,.05),0 4px 42px 0 rgba(0,0,0,.06);opacity:0;pointer-events:none;transition:opacity var(--tt-out-dur) var(--tt-out-ease),transform var(--tt-out-dur) var(--tt-out-ease)}
+.t-tt::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px}
+.t-tt.end{left:auto;right:0;transform-origin:calc(100% - 14px) 0}
+.t-tt-wrap.css:hover:not(.esc) .t-tt,.t-tt-wrap.css:not(.esc) .t-tt-trigger:focus-visible + .t-tt,
+.t-tt.on{opacity:1;transform:scale(1);pointer-events:auto;transition-duration:var(--tt-in-dur);transition-timing-function:var(--tt-in-ease);transition-delay:var(--tt-delay)}
+@media (prefers-reduced-motion:reduce){.t-tt{transition:none!important}}
 .bc{flex:1;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .cr,.sep{flex:none}
 .cr{border:0;background:none;padding:4px 2px;font-size:14px;line-height:20px;color:var(--ink2);white-space:nowrap}
@@ -51,7 +61,9 @@ svg{display:block;flex:none}
 .search span{flex:1}
 .search kbd{font:500 11px/14px Inter,system-ui,sans-serif;color:var(--ink2);background:var(--key);border-radius:4px;padding:4px 6px}
 .tbi{width:36px;height:36px;display:grid;place-items:center;flex:none}
-.av{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:500 12px/16px Inter,system-ui,sans-serif;flex:none}
+.av{width:32px;height:32px;border:0;padding:0;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:500 12px/16px Inter,system-ui,sans-serif;flex:none;transition:box-shadow .15s var(--ease-io)}
+.av:hover{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--line2)}
+.av[aria-current=page]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)}
 /* Icon swap, from transitions.dev: the grid icon cross-fades to a close icon while the app menu is open */
 :root{--icon-swap-dur:250ms;--icon-swap-blur:2px;--icon-swap-start-scale:.25;--icon-swap-ease:ease-in-out}
 .t-icon-swap{position:relative;display:inline-grid}
@@ -92,12 +104,13 @@ body.zon .app{transform:scale(var(--z-push))}
 .edge{position:absolute;left:0;top:0;bottom:0;width:8px;z-index:4;display:none}
 .stage.canpeek .edge{display:block}
 .nhd{display:flex;gap:8px;align-items:flex-start}
-.pchip{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:8px;background:rgba(247,249,255,.75)}
+.pchip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(247,249,255,.75)}
+.pchip .pr{flex:1;min-width:0}
 .pr{display:flex;align-items:center;gap:8px}
 .pav{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:500 11px/16px Inter,system-ui,sans-serif;flex:none}
 .pn{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw{align-self:flex-start;border:0;background:none;padding:0;font-weight:600;color:var(--ink)}
-.sw:hover{text-decoration:underline}
+.sw{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:6px;background:none;padding:0;flex:none}
+.sw:hover{background:var(--tint)}
 .an{flex:1;font-size:16px;line-height:24px;font-weight:500;padding:4px 0 4px 8px}
 .list{display:flex;flex-direction:column;gap:4px}
 .gl{margin:0;padding:16px 8px 0;min-height:32px;font-size:10px;line-height:16px;font-weight:500;letter-spacing:.06em;color:var(--ink3)}
@@ -177,6 +190,9 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .t-modal.is-open{transform:scale(1);opacity:1;pointer-events:auto}
 .t-modal.is-closing{transform:scale(var(--modal-scale-close));opacity:0;pointer-events:none;transition:transform var(--modal-close-dur) var(--modal-ease),opacity var(--modal-close-dur) var(--modal-ease)}
 @media (prefers-reduced-motion:reduce){.t-modal{transition:none!important}}
+/* Opening: dialogs and the search panel show at full size at once and fade in with the scrim layer (250 ms) while the
+   screen behind sinks back. Closing keeps the modal's 150 ms shrink and fade. */
+.z>.t-modal:not(.is-closing){transition:none}
 .dlg h3{margin:0;font-size:20px;line-height:28px;font-weight:600}
 .dlg p{margin:0;color:var(--ink2)}
 .eic{width:40px;height:40px;border-radius:50%;background:var(--rs);color:var(--red);display:grid;place-items:center;font-weight:700;font-size:18px}
@@ -272,7 +288,7 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .left{right:0;bottom:auto;width:auto;height:52px;flex-direction:row;align-items:center;gap:8px;padding:8px;border-right:0;border-bottom:1px solid rgba(216,219,245,.95);overflow-x:auto;overflow-y:hidden}
 .nhd{flex:none;align-items:center}
 .pchip{flex-direction:row;padding:4px 8px 4px 4px;align-items:center}
-.sw,.an,.gl{display:none}
+.swr,.an,.gl{display:none}
 .list{flex-direction:row}
 .ni{white-space:nowrap;flex:none}
 .cell.nv{--pl:0px}
@@ -293,13 +309,13 @@ h1{font-size:28px;line-height:36px}
 <div class="app" id="app">
   <header class="top">
     <button class="ib" id="grid" type="button" aria-label="Apps" aria-expanded="false" aria-controls="am"></button>
-    <button class="ib" id="tog" type="button" aria-label="Show or hide the left nav" aria-pressed="false" aria-describedby="tip"></button>
+    <span class="t-tt-wrap" id="togw"><button class="ib" id="tog" type="button" aria-label="Show or hide the left nav" aria-pressed="false" aria-describedby="tip"></button><span class="t-tt" id="tip" role="tooltip"></span></span>
     <nav class="bc" id="bc" aria-label="Breadcrumb"></nav>
     <button class="mapb" id="mapT" type="button" aria-pressed="false">Map</button>
     <button class="search" id="srch" type="button" aria-label="Search" aria-keyshortcuts="Meta+K Control+K"><i id="isearch"></i><span>Search</span><kbd>⌘K</kbd></button>
     <span class="tbi" id="ihelp" aria-hidden="true"></span>
     <span class="tbi" id="ibell" aria-hidden="true"></span>
-    <span class="av" aria-hidden="true">JN</span>
+    <button class="av" id="avb" type="button" aria-label="My Profile">JN</button>
   </header>
   <div class="stage" id="stage"><div class="edge" id="edge" aria-hidden="true"></div></div>
 </div>
@@ -326,7 +342,6 @@ h1{font-size:28px;line-height:36px}
     <div class="dact"><button class="btn" id="zx" type="button">Cancel</button><button class="btn dan" id="zc" type="button"></button></div>
   </div>
 </div>
-<div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast"><span id="tm" role="status"></span><button class="tu" id="tu" type="button" aria-keyshortcuts="Meta+Z Control+Z" hidden>Undo</button></div>
 <script>
 {
@@ -342,6 +357,7 @@ help:sv(20,`<path d="M17.08 10A7.08 7.08 0 1 1 2.92 10a7.08 7.08 0 0 1 14.16 0Z"
 bell:sv(20,`<path d="M5 13.75V9.17a5 5 0 0 1 10 0v4.58L16.25 15H3.75L5 13.75Z" ${K} stroke="#1B1C35"/><path d="M8.33 17.08a1.67 1.67 0 0 0 3.34 0" ${K} stroke="#1B1C35"/>`),
 search:sv(16,`<path d="M11.67 7.33a4.33 4.33 0 1 1-8.67 0 4.33 4.33 0 0 1 8.67 0Z" stroke-width="1.56" stroke-linecap="round" stroke-linejoin="round" stroke="#55578D"/><path d="M10.67 10.67l3 3" stroke-width="1.56" stroke-linecap="round" stroke-linejoin="round" stroke="#55578D"/>`),
 close:sv(20,`<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" ${K} stroke="#1B1C35"/>`),
+swap:sv(20,`<path d="M4.17 10a5.83 5.83 0 0 1 10.3-3.75" ${K} stroke="#1B1C35"/><path d="M14.75 3.33v3.17h-3.17" ${K} stroke="#1B1C35"/><path d="M15.83 10a5.83 5.83 0 0 1-10.3 3.75" ${K} stroke="#1B1C35"/><path d="M5.25 16.67v-3.17h3.17" ${K} stroke="#1B1C35"/>`),
 check:sv(20,`<path d="M4.17 10.42l4.16 4.16 7.5-8.33" ${K} stroke="#2255E0"/>`).replace('<svg ','<svg class="ck" '),
 home:sv(24,`<path d="M21.75 21H19.5V3h.75a.75.75 0 0 0 0-1.5H3.75a.75.75 0 0 0 0 1.5h.75v18H2.25a.75.75 0 0 0 0 1.5h19.5a.75.75 0 0 0 0-1.5ZM6 3h12v18h-3v-3.75a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0-.75.75V21H6V3Zm7.5 18h-3v-3h3v3ZM8.25 6A.75.75 0 0 1 9 5.25h1.5a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 6Zm4.5 0a.75.75 0 0 1 .75-.75H15a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Zm-4.5 3.75A.75.75 0 0 1 9 9h1.5a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75Zm4.5 0A.75.75 0 0 1 13.5 9H15a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Zm-4.5 3.75a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75Zm4.5 0a.75.75 0 0 1 .75-.75H15a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75Z" fill="#1B1C35"/>`),
 rails:sv(24,`<path d="m20.03 17.03-3 3a.75.75 0 0 1-1.06-1.06l1.72-1.72H4.5a.75.75 0 0 1 0-1.5h13.19l-1.72-1.72a.75.75 0 0 1 1.06-1.06l3 3a.75.75 0 0 1 0 1.06ZM6.97 11.03a.75.75 0 0 0 1.06-1.06L6.31 8.25H19.5a.75.75 0 0 0 0-1.5H6.31l1.72-1.72a.75.75 0 0 0-1.06-1.06l-3 3a.75.75 0 0 0 0 1.06l3 3Z" fill="#1B1C35"/>`),
@@ -364,8 +380,8 @@ const APPS=[
  {h:'POSITIONS',t:'Balances',d:['Balance']},{t:'Positions',d:['Position']},{h:'SWEEPS',t:'Sweeps',d:['Sweep']},{t:'Sweep rules',d:['Rule']}]},
 {id:'sanc',name:'Sanctions',desc:'Screening alerts, lists and rules',ic:'sanctions',nav:[
  {h:'SCREENING',t:'Alerts',d:['Alert']},{t:'Screening lists',d:['List','Entry']},{h:'SETTINGS',t:'Rules',k:'set'}]},
-{sep:true},
-{id:'me',name:'My Profile',ic:'profile',root:'me'}];
+/* not in the app menu: the avatar in the top bar opens it, and search finds it */
+{id:'me',name:'My Profile',ic:'profile',root:'me',menu:false}];
 const PROGS=[['orchardlane-payouts','Orchard Lane Payments, Inc.','Active','Nov 2, 2026','OL'],['harborline-card','Harborline Inc.','Active','Nov 4, 2026','HC'],['maplewood-payroll','Maplewood Payroll Co.','Active','Nov 5, 2026','MP'],['northwind-treasury','Northwind Treasury LLC','Setup','Nov 6, 2026','NT'],['cedar-ledger','Cedar Ledger Labs','Active','Nov 9, 2026','CL'],['bluefin-rewards','Bluefin Rewards Ltd.','Draft','Nov 10, 2026','BR']];
 const SETF={'API settings':['Environment','Key created','Allowed IPs','Rate limit'],'Partner Risk':['Risk tier','Review cadence','Owner','Last review'],'Product':['Product type','Card program','Limits','Fees'],'SFTP settings':['Host','Folder','Schedule','Notify on failure'],'Wire':['Cut-off time','Daily limit','Approvers','Status'],'Rules':['Match threshold','Lists in use','Owner','Last change']};
 const BAL=['Operating','Reserve','Settlement','Fees','Interest','Suspense'];
@@ -424,7 +440,7 @@ function detail(a,n,i){
   return head(name,`${name} in ${n.t}`,zb(a.id,name))+`<div class="pb"><div class="fields"><div class="f"><span>Status</span><span class="stc">${stc('Active')}</span></div>${a.scoped?'<div class="f"><span>Program</span><span class="pn2"></span></div>':''}<div class="f"><span>Created</span><span>Nov 12, 2026</span></div><div class="f"><span>Owner</span>${bar(1)}</div><div class="f"><span>Type</span>${bar(3)}</div><div class="f"><span>Last change</span><span>1 h ago</span></div></div>${next?`<h2>${esc(next)}s</h2>${rows([1,2,3,4,5,6].map(k=>`${next} ${k}`),true)}`:blk('Activity',160)}</div>`;
 }
 function navHtml(a){
-  let h=`<div class="nhd">${a.scoped?`<div class="pchip"><div class="pr"><span class="pav">${esc(S.programs.ini)}</span><span class="pn">${esc(S.programs.scope)}</span></div><button type="button" class="sw">Switch program</button></div>`:`<span class="an">${esc(a.name)}</span>`}</div><div class="list">`;
+  let h=`<div class="nhd">${a.scoped?`<div class="pchip"><div class="pr"><span class="pav">${esc(S.programs.ini)}</span><span class="pn">${esc(S.programs.scope)}</span></div><span class="t-tt-wrap css swr"><button type="button" class="sw t-tt-trigger" aria-label="Switch program">${IC.swap}</button><span class="t-tt end" id="swtip" role="tooltip" aria-hidden="true">Switch program</span></span></div>`:`<span class="an">${esc(a.name)}</span>`}</div><div class="list">`;
   a.nav.forEach((n,y)=>{if(n.h)h+=`<p class="gl">${esc(n.h)}</p>`;h+=`<button type="button" class="ni" data-y="${y}">${esc(n.t)}</button>`});
   return h+'</div>';
 }
@@ -441,7 +457,7 @@ APPS.filter(a=>a.id).forEach(a=>{
   PL[a.id]=p;
 });
 document.querySelectorAll('.pn2').forEach(e=>e.textContent=S.programs.scope);
-$('am').innerHTML=APPS.map(a=>a.sep?'<div class="amd" role="separator"></div>':`<button type="button" class="ami" role="menuitemradio" aria-checked="false" data-app="${a.id}"><span class="tile">${IC[a.ic]}</span><span class="tx"><b>${esc(a.name)}</b>${a.desc?`<small>${esc(a.desc)}</small>`:''}</span>${IC.check}</button>`).join('');
+$('am').innerHTML=APPS.filter(a=>a.menu!==false).map(a=>a.sep?'<div class="amd" role="separator"></div>':`<button type="button" class="ami" role="menuitemradio" aria-checked="false" data-app="${a.id}"><span class="tile">${IC[a.ic]}</span><span class="tx"><b>${esc(a.name)}</b>${a.desc?`<small>${esc(a.desc)}</small>`:''}</span>${IC.check}</button>`).join('');
 
 /* Loading: off until the map card's switch turns it on. Each load shows the screen's skeleton, shaped from the screen's
    own layout, for LOAD.ms; the title shows at once. Then the content cross-fades in (transitions.dev Skeleton loader
@@ -580,6 +596,7 @@ function ui(kind,info,dy=0){
   $('L1').classList.toggle('lit',navOn()||peeking());$('L2').classList.toggle('lit',zOn());
   mini.querySelectorAll('.mc').forEach(m=>{const k=m.dataset.k;let c='';if(k==='0')c=s.x===0?'here':'trail';else{const[x,y]=k.split(',').map(Number);if(y===s.y&&x<=s.x&&s.x>0)c=x===s.x?'here':'trail'}m.className=`mc ${c}${c==='here'&&zOn()?' zr':''}`});
   $('am').querySelectorAll('.ami').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.app===cur)));
+  if(cur==='me')$('avb').setAttribute('aria-current','page');else $('avb').removeAttribute('aria-current');
 }
 function openZ(key,i,rev){
   const z=rev?Z[key][i].u:Z[key][i],s=st(),a=A(),label=s.x>=(a.nav?2:1)?s.path[s.x]:a.nav[s.y].t;
@@ -745,7 +762,7 @@ function searchKeys(e){
   else if(e.key==='Enter'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else{if(sPend)runSearch(e.target.id);pick(sact)}}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(e.target.id==='sq')closeSearch();else{e.target.value='';homeResults(false)}}
 }
-function menu(open){$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)$('am').querySelector('[aria-checked=true]').focus()}
+function menu(open){$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)($('am').querySelector('[aria-checked=true]')||$('am').querySelector('.ami')).focus()}
 function switchApp(id,opt={}){
   menu(false);if(id===cur)return;
   clearTimeout(peekT);const o=PL[cur];o.el.classList.remove('on','peek');o.el.classList.add('gone');o.el.inert=true;
@@ -766,11 +783,13 @@ bc.addEventListener('click',e=>{const b=e.target.closest('.cr');if(!b)return;con
 /* the nav button stays focusable where there is no left nav, and says why on hover, focus or tap */
 const noNav=()=>{const a=A();return a.nav?'No left nav on the program list. Open a program to see its sections.':a.list?`No left nav needed in ${a.name}. It is one list of cases.`:`No left nav needed ${a.id==='home'?'on':'in'} ${a.name}. It is a single page.`};
 const togOff=()=>$('tog').getAttribute('aria-disabled')==='true';let tipT=0;
-function tip(on,ms=0){clearTimeout(tipT);tipT=setTimeout(()=>{const t=$('tip');if(on&&togOff()){const r=$('tog').getBoundingClientRect();t.style.left=Math.max(8,r.left)+'px';t.style.top=r.bottom+8+'px';t.classList.add('on')}else t.classList.remove('on')},ms)}
-$('tog').addEventListener('click',()=>{if(togOff()){tip(true);tip(false,2200);return}toggleNav()});
-$('tog').addEventListener('mouseenter',()=>{if(togOff())tip(true,300)});
-$('tog').addEventListener('mouseleave',()=>tip(false));
-$('tog').addEventListener('focus',()=>{if(togOff())tip(true,300)});
+function tip(on,ms=0){clearTimeout(tipT);const go=()=>$('tip').classList.toggle('on',on&&togOff());if(ms)tipT=setTimeout(go,ms);else go()}
+$('tog').addEventListener('click',()=>{if(togOff()){tip(true);if(!(HOVER.matches&&$('togw').matches(':hover')))tip(false,2200);return}toggleNav()});
+/* the wrap is the hover target, so the pointer can move onto the tooltip; the delay and timing are the tooltip's own tokens */
+document.querySelectorAll('.t-tt-wrap.css').forEach(w=>{w.addEventListener('mouseleave',()=>w.classList.remove('esc'));w.addEventListener('focusout',()=>w.classList.remove('esc'))});
+$('togw').addEventListener('mouseenter',()=>{if(togOff())tip(true)});
+$('togw').addEventListener('mouseleave',()=>tip(false));
+$('tog').addEventListener('focus',()=>{if(togOff()&&$('tog').matches(':focus-visible'))tip(true)});
 $('tog').addEventListener('blur',()=>tip(false));
 $('tog').addEventListener('mouseenter',()=>{if(canPeek())peekSoon(true,60)});
 $('tog').addEventListener('mouseleave',()=>{if(peeking())peekSoon(false,300);else clearTimeout(peekT)});
@@ -793,6 +812,7 @@ $('ldLen').addEventListener('click',e=>{const b=e.target.closest('[role=radio]')
 $('ldLen').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const i=ldR.findIndex(r=>r.getAttribute('aria-checked')==='true');setLen(ldR[(i+d+ldR.length)%ldR.length],true)});
 $('tu').addEventListener('click',doUndo);
 $('srch').addEventListener('click',findAny);
+$('avb').addEventListener('click',()=>switchApp('me',{focus:true,msg:'Avatar → My Profile: a new plane. It has no left nav.'}));
 $('sq').addEventListener('input',()=>typed('sq'));
 $('sq').addEventListener('keydown',searchKeys);
 $('hq').addEventListener('input',()=>homeResults(true,true));
@@ -811,7 +831,7 @@ $('zs').addEventListener('change',e=>{$('zc').disabled=!e.target.value});
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(!zs)findAny();return}
   if(sOpen){if(e.key==='Escape'){e.preventDefault();closeSearch()}else if(e.key==='Tab'){e.preventDefault();$('sq').focus()}return}
-  if(e.key==='Escape')tip(false);
+  if(e.key==='Escape'){tip(false);document.querySelectorAll('.t-tt-wrap.css').forEach(w=>{if(w.matches(':hover')||w.contains(document.activeElement))w.classList.add('esc')})}
   if(!zs&&e.key==='Escape'&&peeking()){peek(false);return}
   if(zs){if(e.key==='Escape'){e.preventDefault();if(!zBusy)closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
   if($('am').classList.contains('on')){if(e.key==='Escape'){menu(false);$('grid').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const f=[...$('am').querySelectorAll('.ami')];const i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus()}return}
