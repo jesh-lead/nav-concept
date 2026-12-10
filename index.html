@@ -146,6 +146,26 @@ body.zon .app{transform:scale(var(--z-push))}
 .ni{min-height:36px;padding:8px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink2);font-size:14px;line-height:20px}
 .ni:hover{background:rgba(240,244,254,.75);color:var(--ink)}
 .ni[aria-current]{background:var(--tint);color:var(--ink);font-weight:500}
+/* Accordion expand, from transitions.dev (tokens as shipped). Used for the Accounts group in the Programs left nav:
+   the header only opens and closes it; the group starts closed and opens when you land on one of its sections. */
+:root{--acc-expand:250ms;--acc-collapse:250ms;--acc-chevron:250ms;--acc-ease:cubic-bezier(0.22, 1, 0.36, 1)}
+.t-acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--acc-collapse) var(--acc-ease)}
+.t-acc[data-open="true"] .t-acc-panel{grid-template-rows:1fr;transition:grid-template-rows var(--acc-expand) var(--acc-ease)}
+.t-acc-panel-inner{overflow:hidden;opacity:0;filter:blur(2px);transition:opacity var(--acc-collapse) var(--acc-ease),filter var(--acc-collapse) var(--acc-ease)}
+.t-acc[data-open="true"] .t-acc-panel-inner{opacity:1;filter:blur(0);transition:opacity var(--acc-expand) var(--acc-ease),filter var(--acc-expand) var(--acc-ease)}
+.t-acc-chevron{display:inline-flex;transform:scaleY(1);transform-origin:center;transition:transform var(--acc-chevron) var(--acc-ease)}
+.t-acc-chevron path{vector-effect:non-scaling-stroke}
+.t-acc[data-open="true"] .t-acc-chevron{transform:scaleY(-1)}
+@media (prefers-reduced-motion:reduce){.t-acc-panel,.t-acc-panel-inner,.t-acc-chevron{transition:none!important}}
+.ngrp{display:flex;flex-direction:column}
+.ngrp>.t-acc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.t-acc-chevron{color:var(--ink3)}
+.t-acc-chevron svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* closed with the current section inside: the header shows where you are */
+.ngrp[data-open="false"]:has(.ni[aria-current])>.t-acc-head{background:var(--tint);color:var(--ink);font-weight:500}
+/* the group's sections: indented, with a guide line back to the header */
+.nsub{position:relative;display:flex;flex-direction:column;gap:4px;margin:4px 0 0 16px;padding-left:8px}
+.nsub::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:1px;background:var(--line2)}
 .ph{padding:24px 32px 24px calc(var(--pl,0px) + 32px);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);transition:padding var(--push-dur) var(--push-ease)}
 .ph>div:first-child{flex:1 1 260px}
 h1{margin:0;font-size:36px;line-height:46px;font-weight:400;letter-spacing:-.04em}
@@ -319,6 +339,8 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .pchip{flex-direction:row;padding:4px 8px 4px 4px;align-items:center}
 .swr,.an,.gl{display:none}
 .list{flex-direction:row}
+.ngrp,.ngrp .t-acc-panel,.ngrp .t-acc-panel-inner,.nsub{display:contents}
+.ngrp>.t-acc-head{display:none}
 .ni{white-space:nowrap;flex:none}
 .cell.nv{--pl:0px}
 .ph{padding:calc(var(--pt,0px) + 20px) 16px 16px}
@@ -404,7 +426,7 @@ const APPS=[
 {id:'rails',name:'Payment Rails',desc:'ACH, wires, instant payments, checks and funding',ic:'rails',nav:[
  {h:'MONEY MOVEMENT',t:'ACH',s:'ACH transactions across programs.',d:['ACH transfer']},{t:'Wires',d:['Wire']},{t:'Instant Payments',d:['Payment']},{t:'Checks',d:['Check']},{t:'Blockchain Payments',d:['Transfer']},{t:'ACH Files',d:['ACH file','Batch']},{t:'Funding',d:['Funding request']}]},
 {id:'programs',name:'Programs',desc:'Partner programs: records, connections and settings',ic:'programs',root:'programs',scoped:true,nav:[
- {t:'Overview',k:'ov'},{h:'RECORDS',t:'Accounts',d:['Core account','User account','Transaction']},{t:'Account Numbers',d:['Account number']},{t:'Applications',d:['Application']},{t:'Balances',k:'ls'},{t:'Card',d:['Card']},{t:'Entities',d:['Entity']},{t:'Events',d:['Event']},{t:'Transactions',d:['Transaction']},
+ {t:'Overview',k:'ov'},{h:'RECORDS',g:'Accounts',t:'Accounts',d:['Core account','User account','Transaction']},{g:'Accounts',t:'Account Numbers',d:['Account number']},{g:'Accounts',t:'Balances',k:'ls'},{g:'Accounts',t:'Transactions',d:['Transaction']},{t:'Applications',d:['Application']},{t:'Card',d:['Card']},{t:'Entities',d:['Entity']},{t:'Events',d:['Event']},
  {h:'CONNECTIONS',t:'SFTP',d:['File']},{h:'SETTINGS',t:'API settings',k:'set'},{t:'Partner Risk',k:'set'},{t:'Product',k:'set'},{t:'SFTP settings',k:'set'},{t:'Webhooks',d:['Subscription']},{t:'Wire',k:'set'}]},
 {id:'liq',name:'Liquidity',desc:'Balances, sweeps and liquidity positions',ic:'liquidity',nav:[
  {h:'POSITIONS',t:'Balances',d:['Balance']},{t:'Positions',d:['Position']},{h:'SWEEPS',t:'Sweeps',d:['Sweep']},{t:'Sweep rules',d:['Rule']}]},
@@ -459,7 +481,7 @@ function rootScreen(a){
   return head('Programs','Every partner program. Pick one to open its Overview.','<button class="btn pri" type="button" disabled>New program</button>')+`<div class="pb">${filt('Status','Core','Program type')}<div class="tbl p4"><div class="th"><span>Program</span><span class="c3">Client</span><span>Status</span><span class="c3">Created</span><span></span></div>${PROGS.map(([n,c,s,d])=>`<button type="button" class="tr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="c3">${esc(c)}</span><span>${stc(s)}</span><span class="c3">${esc(d)}</span><span class="go" aria-hidden="true">→</span></button>`).join('')}</div></div>`;
 }
 function topScreen(a,n){
-  if(n.k==='ov'){const T=[['Accounts',1],['Applications',3],['Events',7],['Transactions',8]];
+  if(n.k==='ov'){const T=['Accounts','Applications','Events','Transactions'].map(t=>[t,a.nav.findIndex(m=>m.t===t)]);
     return head('Overview','Program summary and the way into every part of this program.')+`<div class="pb"><div class="tiles">${T.map(([t,y])=>`<button type="button" class="jt" data-y="${y}">${esc(t)}<small>Open in the left nav</small></button>`).join('')}</div>${blk('Overview content',220)}</div>`}
   if(n.k==='set')return head(n.t,a.scoped?'Settings for this program':'Settings for this app',zb(a.id,n.t)||'<button class="btn" type="button" disabled>Save</button>')+`<div class="pb"><div class="fields">${(SETF[n.t]||SETF.Rules).map((f,i)=>`<div class="f"><span>${esc(f)}</span><div class="box">${bar(i+1)}</div></div>`).join('')}</div>${blk('More settings',160)}</div>`;
   if(n.k==='ls')return head(n.t,'Balances in this program')+`<div class="pb">${filt('Status')}${rows(BAL,false)}</div>`;
@@ -471,7 +493,10 @@ function detail(a,n,i){
 }
 function navHtml(a){
   let h=`<div class="nhd">${a.scoped?`<div class="pchip"><div class="pr"><span class="pav">${esc(S.programs.ini)}</span><span class="pn">${esc(S.programs.scope)}</span></div><span class="t-tt-wrap css swr"><button type="button" class="sw t-tt-trigger" aria-label="Switch program">${IC.swap}</button><span class="t-tt end" id="swtip" role="tooltip" aria-hidden="true">Switch program</span></span></div>`:`<span class="an">${esc(a.name)}</span>`}</div><div class="list">`;
-  a.nav.forEach((n,y)=>{if(n.h)h+=`<p class="gl">${esc(n.h)}</p>`;h+=`<button type="button" class="ni" data-y="${y}">${esc(n.t)}</button>`});
+  a.nav.forEach((n,y)=>{const pv=a.nav[y-1],nx=a.nav[y+1];if(n.h)h+=`<p class="gl">${esc(n.h)}</p>`;
+    if(n.g&&(!pv||pv.g!==n.g)){const id=`acc-${a.id}-${y}`;h+=`<div class="t-acc ngrp" data-open="false"><button type="button" class="ni t-acc-head" aria-expanded="false" aria-controls="${id}"><span>${esc(n.g)}</span><span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6.5L8 10.5L12 6.5"/></svg></span></button><div class="t-acc-panel" id="${id}" role="group" aria-label="${esc(n.g)}"><div class="t-acc-panel-inner"><div class="nsub">`}
+    h+=`<button type="button" class="ni" data-y="${y}">${esc(n.t)}</button>`;
+    if(n.g&&(!nx||nx.g!==n.g))h+='</div></div></div></div>'});
   return h+'</div>';
 }
 function mk(p,x,y,html,nv){const c=document.createElement('div');c.className='cell'+(nv?' nv':'');c.dataset.x=x;c.dataset.y=y;c.innerHTML=`<div class="pg">${html}</div>`;p.world.append(c);p.cells[x+','+y]=c}
@@ -573,6 +598,10 @@ function go(nx,ny,kind,info,axo){
 function enterProg(n){const s=S.programs,pr=PROGS.find(r=>r[0]===n);s.scope=n;s.ini=pr[4];s.path=[];const p=PL.programs;p.nav.querySelector('.pn').textContent=n;p.nav.querySelector('.pav').textContent=pr[4];document.querySelectorAll('.pn2').forEach(e=>e.textContent=n);go(1,s.y,'X+',n)}
 function deeper(label,sv){const s=st(),nx=s.x+1,c=pl().cells[nx+','+s.y];if((s.x<1&&!A().list)||!c)return;if(sv&&!s.stat[label])s.stat[label]=sv;s.path.length=nx;s.path[nx]=label;c.querySelector('.ttl').textContent=label;setChip(c,label);c.querySelector('.pg').scrollTop=0;go(nx,s.y,'X+',label)}
 function back(to){const s=st(),a=A();if(to===undefined)to=s.x-1;if(to>=s.x||to<0||(to===0&&!a.root))return;go(to,s.y,'X-',to===0?(a.list?'the case list':'the program list'):to===1&&a.nav?a.nav[s.y].t:s.path[to])}
+/* accordion groups in the left nav: closed panels are inert (no tab stops); on phones they are always reachable */
+const PHONE=matchMedia('(max-width:640px)');
+function accSet(g,open){g.dataset.open=String(open);g.querySelector('.t-acc-head').setAttribute('aria-expanded',String(open));g.querySelector('.t-acc-panel').inert=!open&&!PHONE.matches}
+PHONE.addEventListener('change',()=>document.querySelectorAll('.ngrp').forEach(g=>accSet(g,g.dataset.open==='true')));
 function navTo(y){const s=st(),a=A();if(!a.nav||s.x===0||y<0||y>=a.nav.length)return;if(y===s.y){if(s.x>1)back(1);return}s.path.length=2;go(1,y,s.x>1?'XY':'Y',a.nav[y].t)}
 function toggleNav(){if(!pl().nav||st().x===0)return;clearTimeout(peekT);const peeking=pl().el.classList.contains('peek');collapsed=!collapsed;APPS.forEach(a=>{if(a.id){PL[a.id].el.classList.remove('peek');navState(a.id)}});ui('N',collapsed?'Left nav dismissed; the screen pushes to full width. Hover the nav button or the left edge to peek at it.':peeking?'Left nav docked from the peek; the screen pushes over to make room.':'Left nav docked, floating one layer above the screens.')}
 /* Peek, as in desktop Claude: while the nav is dismissed, hovering the nav button or the left edge shows it over the screen without pushing it.
@@ -618,6 +647,7 @@ function ui(kind,info,dy=0){
   const a=A(),s=st(),p=pl(),ar=dy>0?'↓':'↑';
   if(['X+','X-','Y','XY','P','J','init'].includes(kind))crumbs(kind,dy);
   if(p.nav)p.nav.querySelectorAll('.ni').forEach(b=>{const on=s.x>0&&+b.dataset.y===s.y;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(p.nav&&s.x>0&&(p.gy!==s.y||kind==='J'||kind==='P'||kind==='init')){p.gy=s.y;const g=p.nav.querySelector('.ni[aria-current]')?.closest('.ngrp');if(g&&g.dataset.open!=='true')accSet(g,true)}
   const tog=$('tog'),off=!p.nav||s.x===0;tog.setAttribute('aria-disabled',String(off));tog.setAttribute('aria-pressed',String(!off&&!collapsed));$('tsw').dataset.state=!off&&!collapsed?'b':'a';
   $('tip').textContent=noNav();if(!off)tip(false);
   stage.classList.toggle('canpeek',canPeek());
@@ -825,7 +855,8 @@ function switchApp(id,opt={}){
 }
 
 stage.addEventListener('click',e=>{
-  const t=e.target.closest('[data-prog],[data-go],[data-y],[data-z],[data-open],.sw');if(!t||t.disabled||!pl().el.contains(t))return;
+  const hd=e.target.closest('.t-acc-head');if(hd&&pl().el.contains(hd)){const g=hd.closest('.ngrp');accSet(g,g.dataset.open!=='true');return}
+  const t=e.target.closest('[data-prog],[data-go],[data-y],[data-z],[data-open]:not(.t-acc),.sw');if(!t||t.disabled||!pl().el.contains(t))return;
   if(t.classList.contains('sw'))back(0);
   else if(t.dataset.open)switchApp(t.dataset.open,{focus:true,msg:'Home → Case Management: a new plane. It has no left nav; open a case to go deeper on X.'});
   else if(t.dataset.prog)enterProg(t.dataset.prog);else if(t.dataset.go)deeper(t.dataset.go,t.dataset.s);
@@ -915,6 +946,7 @@ const ro=new ResizeObserver(()=>{W=stage.clientWidth;H=stage.clientHeight;for(co
 ro.observe(stage);
 for(const id in PL){inertAll(id);navState(id)}
 PL[cur].el.classList.add('on');PL[cur].el.inert=false;
+document.querySelectorAll('.ngrp').forEach(g=>accSet(g,false));
 buildMini();ui('init','You are on Home. It has no left nav. Open the grid menu to switch apps; each app is its own plane.');
 }
 </script>
