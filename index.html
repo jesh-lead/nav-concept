@@ -142,7 +142,7 @@ body.zon .app{transform:scale(var(--z-push))}
 .sw svg{width:15px;height:15px}
 .an{flex:1;font-size:16px;line-height:24px;font-weight:500;padding:4px 0 4px 8px}
 .list{display:flex;flex-direction:column;gap:4px}
-.gl{margin:0;padding:16px 8px 0;min-height:32px;font-size:10px;line-height:16px;font-weight:500;letter-spacing:.06em;color:var(--ink3)}
+.gl{margin:0;padding:16px 8px 0;min-height:32px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink3)}
 .ni{min-height:36px;padding:8px;border:0;border-radius:8px;background:none;text-align:left;color:var(--ink2);font-size:14px;line-height:20px}
 .ni:hover{background:rgba(240,244,254,.75);color:var(--ink)}
 .ni[aria-current]{background:var(--tint);color:var(--ink);font-weight:500}
@@ -367,7 +367,7 @@ h1{font-size:28px;line-height:36px}
     <span class="t-tt-wrap css" id="helpw"><button class="ib tbi" id="help" type="button" aria-label="Get help" aria-expanded="false" aria-controls="hp"><span id="ihelp"></span></button><span class="t-tt end" role="tooltip" aria-hidden="true">Get help</span><div class="hp" id="hp" aria-label="Help"><div class="hph"><b>Help</b><small>Placeholder links for this prototype</small></div><button type="button" class="hpl">Getting started</button><button type="button" class="hpl">Keyboard shortcuts</button><button type="button" class="hpl">Contact support</button></div></span>
     <button class="ib tbi nb" id="bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="np"><span id="ibell"></span><span class="badge" id="nbadge" aria-hidden="true"></span></button>
     <aside class="np" id="np" aria-label="Notifications"><div class="nph"><b>Notifications</b><small id="npc"></small></div><div class="npl" id="npl"></div></aside>
-    <button class="av" id="avb" type="button" aria-label="My Profile">JN</button>
+    <button class="av" id="avb" type="button" aria-label="My profile">JN</button>
   </header>
   <div class="stage" id="stage"><div class="edge" id="edge" aria-hidden="true"></div></div>
 </div>
@@ -383,7 +383,7 @@ h1{font-size:28px;line-height:36px}
 <div class="z" id="z">
   <div class="scrim"></div>
   <div class="sp t-modal" id="sp" role="dialog" aria-modal="true" aria-label="Search" hidden>
-    <div class="sbar"><i id="isearch2"></i><input id="sq" type="text" role="combobox" aria-expanded="true" aria-controls="sr" aria-autocomplete="list" aria-label="Search" placeholder="Search apps, sections, records and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <div class="sbar"><i id="isearch2"></i><input id="sq" type="text" role="combobox" aria-expanded="true" aria-controls="sr" aria-autocomplete="list" aria-label="Search" placeholder="Search apps, sections, records, and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
     <div class="sres" id="sr" role="listbox" aria-label="Results"></div>
   </div>
   <div class="dlg t-modal" id="zd" role="dialog" aria-modal="true" aria-labelledby="zt">
@@ -421,41 +421,43 @@ profile:sv(24,`<path d="M21.65 19.88a10.6 10.6 0 0 0-6.2-5.08 6.75 6.75 0 1 0-6.
 $('grid').innerHTML=`<span class="t-icon-swap" id="gsw" data-state="a"><span class="t-icon" data-icon="a">${IC.grid}</span><span class="t-icon" data-icon="b">${IC.close}</span></span>`;$('tog').innerHTML=`<span class="t-icon-swap" id="tsw" data-state="a"><span class="t-icon" data-icon="a">${IC.sidebar}</span><span class="t-icon" data-icon="b">${IC.sidebarFilled}</span></span>`;$('isearch').outerHTML=IC.search;$('isearch2').outerHTML=IC.search;$('ihelp').outerHTML=IC.help;$('ibell').outerHTML=IC.bell;
 
 const APPS=[
-{id:'home',name:'Home',desc:'Your work, cases and search across all apps',ic:'home',root:'home'},
-{id:'cases',name:'Case Management',desc:'Your assigned cases and every open case',ic:'cases',root:'cases',list:{t:'Case Management',d:['Case']}},
-{id:'rails',name:'Payment Rails',desc:'ACH, wires, instant payments, checks and funding',ic:'rails',nav:[
- {h:'MONEY MOVEMENT',t:'ACH',s:'ACH transactions across programs.',d:['ACH transfer']},{t:'Wires',d:['Wire']},{t:'Instant Payments',d:['Payment']},{t:'Checks',d:['Check']},{t:'Blockchain Payments',d:['Transfer']},{t:'ACH Files',d:['ACH file','Batch']},{t:'Funding',d:['Funding request']}]},
-{id:'programs',name:'Programs',desc:'Partner programs: records, connections and settings',ic:'programs',root:'programs',scoped:true,nav:[
- {t:'Overview',k:'ov'},{h:'RECORDS',g:'Accounts',t:'Accounts',d:['Core account','User account','Transaction']},{g:'Accounts',t:'Account Numbers',d:['Account number']},{g:'Accounts',t:'Balances',k:'ls'},{g:'Accounts',t:'Transactions',d:['Transaction']},{t:'Applications',d:['Application']},{t:'Card',d:['Card']},{t:'Entities',d:['Entity']},{t:'Events',d:['Event']},
- {h:'CONNECTIONS',t:'SFTP',d:['File']},{h:'SETTINGS',t:'API settings',k:'set'},{t:'Partner Risk',k:'set'},{t:'Product',k:'set'},{t:'SFTP settings',k:'set'},{t:'Webhooks',d:['Subscription']},{t:'Wire',k:'set'}]},
-{id:'liq',name:'Liquidity',desc:'Balances, sweeps and liquidity positions',ic:'liquidity',nav:[
- {h:'POSITIONS',t:'Balances',d:['Balance']},{t:'Positions',d:['Position']},{h:'SWEEPS',t:'Sweeps',d:['Sweep']},{t:'Sweep rules',d:['Rule']}]},
-{id:'sanc',name:'Sanctions',desc:'Screening alerts, lists and rules',ic:'sanctions',nav:[
- {h:'SCREENING',t:'Alerts',d:['Alert']},{t:'Screening lists',d:['List','Entry']},{h:'SETTINGS',t:'Rules',k:'set'}]},
+{id:'home',name:'Home',desc:'Your work, cases, and search across all apps',ic:'home',root:'home'},
+{id:'cases',name:'Case management',desc:'Your assigned cases and every open case',ic:'cases',root:'cases',list:{t:'Case management',d:['Case']}},
+{id:'rails',name:'Payment rails',desc:'ACH, wires, instant payments, checks, and funding',ic:'rails',nav:[
+ {h:'Money movement',t:'ACH',s:'ACH transactions across programs',d:['ACH transfer']},{t:'Wires',d:['Wire']},{t:'Instant payments',d:['Payment']},{t:'Checks',d:['Check']},{t:'Blockchain payments',d:['Transfer']},{t:'ACH files',d:['ACH file','Batch']},{t:'Funding',d:['Funding request']}]},
+{id:'programs',name:'Programs',desc:'Partner programs: records, connections, and settings',ic:'programs',root:'programs',scoped:true,nav:[
+ {t:'Overview',k:'ov'},{h:'Records',g:'Accounts',t:'Accounts',d:['Core account','User account','Transaction']},{g:'Accounts',t:'Account numbers',d:['Account number']},{g:'Accounts',t:'Balances',k:'ls'},{g:'Accounts',t:'Transactions',d:['Transaction']},{t:'Applications',d:['Application']},{t:'Card',d:['Card']},{t:'Entities',d:['Entity']},{t:'Events',d:['Event']},
+ {h:'Connections',t:'SFTP',d:['File']},{h:'Settings',t:'API settings',k:'set'},{t:'Partner risk',k:'set'},{t:'Product',k:'set'},{t:'SFTP settings',k:'set'},{t:'Webhooks',d:['Subscription']},{t:'Wire',k:'set'}]},
+{id:'liq',name:'Liquidity',desc:'Balances, sweeps, and liquidity positions',ic:'liquidity',nav:[
+ {h:'Positions',t:'Balances',d:['Balance']},{t:'Positions',d:['Position']},{h:'Sweeps',t:'Sweeps',d:['Sweep']},{t:'Sweep rules',d:['Rule']}]},
+{id:'sanc',name:'Sanctions',desc:'Screening alerts, lists, and rules',ic:'sanctions',nav:[
+ {h:'Screening',t:'Alerts',d:['Alert']},{t:'Screening lists',d:['List','Entry']},{h:'Settings',t:'Rules',k:'set'}]},
 /* not in the app menu: the avatar in the top bar opens it, and search finds it */
-{id:'me',name:'My Profile',ic:'profile',root:'me',menu:false}];
-const PROGS=[['orchardlane-payouts','Orchard Lane Payments, Inc.','Active','Nov 2, 2026','OL'],['harborline-card','Harborline Inc.','Active','Nov 4, 2026','HC'],['maplewood-payroll','Maplewood Payroll Co.','Active','Nov 5, 2026','MP'],['northwind-treasury','Northwind Treasury LLC','Setup','Nov 6, 2026','NT'],['cedar-ledger','Cedar Ledger Labs','Active','Nov 9, 2026','CL'],['bluefin-rewards','Bluefin Rewards Ltd.','Draft','Nov 10, 2026','BR']];
-const SETF={'API settings':['Environment','Key created','Allowed IPs','Rate limit'],'Partner Risk':['Risk tier','Review cadence','Owner','Last review'],'Product':['Product type','Card program','Limits','Fees'],'SFTP settings':['Host','Folder','Schedule','Notify on failure'],'Wire':['Cut-off time','Daily limit','Approvers','Status'],'Rules':['Match threshold','Lists in use','Owner','Last change']};
+{id:'me',name:'My profile',ic:'profile',root:'me',menu:false}];
+const PROGS=[['orchardlane-payouts','Orchard Lane Payments, Inc.','Active','November 2, 2026','OL'],['harborline-card','Harborline Inc.','Active','November 4, 2026','HC'],['maplewood-payroll','Maplewood Payroll Co.','Active','November 5, 2026','MP'],['northwind-treasury','Northwind Treasury LLC','Setup','November 6, 2026','NT'],['cedar-ledger','Cedar Ledger Labs','Active','November 9, 2026','CL'],['bluefin-rewards','Bluefin Rewards Ltd.','Draft','November 10, 2026','BR']];
+const SETF={'API settings':['Environment','Key created','Allowed IPs','Rate limit'],'Partner risk':['Risk tier','Review cadence','Owner','Last review'],'Product':['Product type','Card program','Limits','Fees'],'SFTP settings':['Host','Folder','Schedule','Notify on failure'],'Wire':['Cut-off time','Daily limit','Approvers','Status'],'Rules':['Match threshold','Lists in use','Owner','Last change']};
 const BAL=['Operating','Reserve','Settlement','Fees','Interest','Suspense'];
 const STAT=['Active','Active','Pending','Active','Review','Active'];
 const CSTAT=['Assigned','Open','Pending','Assigned','Escalated','Open'];
-const WHEN=['2 min ago','1 h ago','Yesterday','2 days ago','Dec 1','Nov 28','Nov 26','Nov 24','Nov 20','Nov 18'];
+const WHEN=['2 minutes ago','1 hour ago','Yesterday','2 days ago','December 1','November 28','November 26','November 24','November 20','November 18'];
 /* Every confirm action has a reverse (u) with its own confirm: once done, the record's button turns into it. Errors have none. */
+function ctTime(t){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(new Date(t)),g=k=>f.find(p=>p.type===k).value,m=g('minute');
+  return `${g('month')} ${g('day')} at ${g('hour')}${m==='00'?'':':'+m}\u00a0${g('dayPeriod').toUpperCase()}\u00a0CT`}
 const RV=(a,t,b,c,m)=>({a,t,b,c,m,pri:1});
 const Z={
 'programs:Core account':[{a:'Close account',t:l=>`Close ${l}?`,b:'Its user accounts close with it. You can reopen it from this screen.',r:['Customer request','Program offboarding','Risk review','Other'],c:'Close account',after:'Closed',m:l=>`${l} closed`,u:RV('Reopen account',l=>`Reopen ${l}?`,'It goes back to Active and its user accounts reopen with it.','Reopen account',l=>`${l} reopened`)}],
 'programs:Card':[{a:'Freeze card',t:l=>`Freeze ${l}?`,b:'Card payments are declined until someone unfreezes it.',c:'Freeze card',after:'Frozen',m:l=>`${l} frozen`,u:RV('Unfreeze card',l=>`Unfreeze ${l}?`,'Card payments are approved again.','Unfreeze card',l=>`${l} unfrozen`)}],
 'programs:Application':[{a:'Decline',t:l=>`Decline ${l}?`,b:'The application moves to Declined and leaves the review queue.',r:['Incomplete information','Policy','Duplicate'],c:'Decline',after:'Declined',m:l=>`${l} declined`,u:RV('Reopen application',l=>`Reopen ${l}?`,'The application goes back to the review queue.','Reopen application',l=>`${l} reopened`)}],
-'programs:File':[{a:'Retry upload',err:1,t:()=>'Upload failed',b:"The partner's SFTP server did not answer, so nothing was sent.",x:'Close',c:'Try again',m:()=>'Retry queued'},{a:'Delete file',t:l=>`Delete ${l}?`,b:'It is removed from the SFTP folder for everyone.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore file',l=>`Restore ${l}?`,'It is put back in the SFTP folder.','Restore file',l=>`${l} restored`)}],
+'programs:File':[{a:'Retry upload',err:1,t:l=>`Could not upload ${l}`,b:"The partner's SFTP server did not answer, so nothing was sent. Try again, or ask the partner to check their SFTP server.",x:'Close',c:'Try again',m:()=>'Retry queued'},{a:'Delete file',t:l=>`Delete ${l}?`,b:'It is removed from the SFTP folder for everyone.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore file',l=>`Restore ${l}?`,'It is put back in the SFTP folder.','Restore file',l=>`${l} restored`)}],
 'programs:Subscription':[{a:'Delete subscription',t:l=>`Delete ${l}?`,b:'Events stop being sent to its endpoint right away.',c:'Delete',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore subscription',l=>`Restore ${l}?`,'Events start being sent to its endpoint again.','Restore subscription',l=>`${l} restored`)}],
-'programs:API settings':[{a:'Rotate API key',t:()=>'Rotate the API key?',b:'The current key stops working in 24 hours, so partners must switch to the new one.',c:'Rotate key',after:'Rotating',m:()=>'API key rotated',u:RV('Revoke new key',()=>'Revoke the new API key?','The current key keeps working, so partners do not need to switch.','Revoke new key',()=>'New API key revoked')}],
+'programs:API settings':[{a:'Rotate API key',t:()=>'Rotate the API key?',b:()=>`The current key stops working on ${ctTime(Date.now()+864e5)}, so partners must switch to the new one before then.`,c:'Rotate key',after:'Rotating',m:()=>'API key rotated',u:RV('Revoke new key',()=>'Revoke the new API key?','The current key keeps working, so partners do not need to switch.','Revoke new key',()=>'New API key revoked')}],
 'programs:Wire':[{a:'Pause wires',t:()=>'Pause outgoing wires?',b:'New outgoing wires wait in a queue until someone resumes them.',c:'Pause wires',after:'Paused',m:()=>'Outgoing wires paused',u:RV('Resume wires',()=>'Resume outgoing wires?','Queued wires are sent in the order they came in.','Resume wires',()=>'Outgoing wires resumed')}],
 'rails:Wire':[{a:'Recall wire',t:l=>`Recall ${l}?`,b:'A recall request goes to the receiving bank. It may not succeed.',c:'Recall wire',after:'Recalled',m:l=>`Recall requested for ${l}`,u:RV('Withdraw recall',l=>`Withdraw the recall of ${l}?`,'The recall request to the receiving bank is withdrawn.','Withdraw recall',l=>`Recall withdrawn for ${l}`)}],
 'rails:ACH file':[{a:'Reject file',t:l=>`Reject ${l}?`,b:'None of its entries are sent.',r:['Bad format','Duplicate file','Outside the window'],c:'Reject file',after:'Rejected',m:l=>`${l} rejected`,u:RV('Release file',l=>`Release ${l}?`,'Its entries are sent in the next window.','Release file',l=>`${l} released`)}],
-'rails:Funding request':[{a:'Approve',err:1,t:()=>'Could not approve',b:'This request is over the daily funding limit. Ask an admin to raise the limit or split the request.',x:'Close',c:'Try again',m:()=>'Still over the limit'}],
+'rails:Funding request':[{a:'Approve',err:1,t:l=>`Could not approve ${l}`,b:'This request is over the daily funding limit. Ask an admin to raise the limit or split the request.',x:'Close',c:'Try again',m:()=>'Still over the limit'}],
 'liq:Sweep':[{a:'Pause sweep',t:l=>`Pause ${l}?`,b:'Balances stop moving until someone resumes it.',c:'Pause sweep',after:'Paused',m:l=>`${l} paused`,u:RV('Resume sweep',l=>`Resume ${l}?`,'Balances start moving again on its schedule.','Resume sweep',l=>`${l} resumed`)}],
 'liq:Rule':[{a:'Delete rule',t:l=>`Delete ${l}?`,b:'Sweeps that use it stop running.',c:'Delete rule',after:'Deleted',m:l=>`${l} deleted`,u:RV('Restore rule',l=>`Restore ${l}?`,'Sweeps that use it start running again.','Restore rule',l=>`${l} restored`)}],
-'sanc:Alert':[{a:'Escalate',pri:1,t:l=>`Escalate ${l}?`,b:'A case opens in Case Management and the alert leaves the alert queue.',c:'Escalate',after:'Escalated',m:l=>`${l} escalated`,u:RV('Return to alerts',l=>`Return ${l} to alerts?`,'Its case in Case Management closes and the alert goes back to the alert queue.','Return to alerts',l=>`${l} returned to alerts`)},{a:'Clear alert',t:l=>`Clear ${l}?`,b:'The alert closes as reviewed and the decision is logged.',r:['False positive','Already reviewed','Duplicate alert'],c:'Clear alert',after:'Cleared',m:l=>`${l} cleared`,u:RV('Reopen alert',l=>`Reopen ${l}?`,'The alert goes back to the alert queue for review.','Reopen alert',l=>`${l} reopened`)}],
+'sanc:Alert':[{a:'Escalate',pri:1,t:l=>`Escalate ${l}?`,b:'A case opens in Case management and the alert leaves the alert queue.',c:'Escalate',after:'Escalated',m:l=>`${l} escalated`,u:RV('Return to alerts',l=>`Return ${l} to alerts?`,'Its case in Case management closes and the alert goes back to the alert queue.','Return to alerts',l=>`${l} returned to alerts`)},{a:'Clear alert',t:l=>`Clear ${l}?`,b:'The alert closes as reviewed and the decision is logged.',r:['False positive','Already reviewed','Duplicate alert'],c:'Clear alert',after:'Cleared',m:l=>`${l} cleared`,u:RV('Reopen alert',l=>`Reopen ${l}?`,'The alert goes back to the alert queue for review.','Reopen alert',l=>`${l} reopened`)}],
 'cases:Case':[{a:'Close case',t:l=>`Close ${l}?`,b:'The case closes with its notes. It can be reopened by a reviewer.',r:['No match','Reported','Duplicate'],c:'Close case',after:'Closed',m:l=>`${l} closed`,u:RV('Reopen case',l=>`Reopen ${l}?`,'The case reopens with its notes.','Reopen case',l=>`${l} reopened`)}]};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=28;
@@ -475,21 +477,21 @@ const blk=(t,h=160)=>`<div class="blk" style="--h:${h}px">${esc(t)}</div>`;
 const filt=(...f)=>`<div class="filt"><span class="fb">Search</span>${f.map(x=>`<span class="fp">${esc(x)}</span>`).join('')}</div>`;
 const rows=(names,drill,ss=STAT)=>`<div class="tbl"><div class="th"><span>Name</span><span>Status</span><span class="c3">Updated</span><span></span></div>${names.map((n,i)=>{const s=ss[i%6];return drill?`<button type="button" class="tr" data-go="${esc(n)}" data-s="${s}"><b>${esc(n)}</b><span>${stc(s)}</span><span class="c3">${WHEN[i%10]}</span><span class="go" aria-hidden="true">→</span></button>`:`<div class="tr"><b>${esc(n)}</b><span>${stc(s)}</span><span class="c3">${bar(i)}</span><span></span></div>`}).join('')}</div>`;
 function rootScreen(a){
-  if(a.root==='home')return head('Good morning','Your work, cases and search across all apps')+`<div class="pb"><div class="hs" role="search"><div class="sbar">${IC.search}<input id="hq" type="text" role="combobox" aria-expanded="false" aria-controls="hr" aria-autocomplete="list" aria-label="Search" placeholder="Search apps, sections, records and actions" autocomplete="off" spellcheck="false"><kbd>⌘K</kbd></div><div class="sres" id="hr" role="listbox" aria-label="Results" hidden></div></div><button type="button" class="blk hcard" data-open="cases" style="--h:180px"><b>Assigned cases</b><small>Open Case Management →</small></button>${blk('Recent',200)}</div>`;
-  if(a.root==='cases')return head('Case Management','Cases assigned to you and every open case, from every app.')+`<div class="pb">${filt('Assigned to me','Queue','Status')}${rows([1,2,3,4,5,6,7,8,9,10].map(i=>`Case ${i}`),true,CSTAT)}</div>`;
-  if(a.root==='me')return head('My Profile','Your details and preferences')+`<div class="pb">${blk('Profile',180)}${blk('Preferences',220)}</div>`;
-  return head('Programs','Every partner program. Pick one to open its Overview.','<button class="btn pri" type="button" disabled>New program</button>')+`<div class="pb">${filt('Status','Core','Program type')}<div class="tbl p4"><div class="th"><span>Program</span><span class="c3">Client</span><span>Status</span><span class="c3">Created</span><span></span></div>${PROGS.map(([n,c,s,d])=>`<button type="button" class="tr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="c3">${esc(c)}</span><span>${stc(s)}</span><span class="c3">${esc(d)}</span><span class="go" aria-hidden="true">→</span></button>`).join('')}</div></div>`;
+  if(a.root==='home')return head('Good morning','Your work, cases, and search across all apps')+`<div class="pb"><div class="hs" role="search"><div class="sbar">${IC.search}<input id="hq" type="text" role="combobox" aria-expanded="false" aria-controls="hr" aria-autocomplete="list" aria-label="Search" placeholder="Search apps, sections, records, and actions" autocomplete="off" spellcheck="false"><kbd>⌘K</kbd></div><div class="sres" id="hr" role="listbox" aria-label="Results" hidden></div></div><button type="button" class="blk hcard" data-open="cases" style="--h:180px"><b>Assigned cases</b><small>Open Case management →</small></button>${blk('Recent',200)}</div>`;
+  if(a.root==='cases')return head('Case management','Cases assigned to you and every open case, from every app')+`<div class="pb">${filt('Assigned to me','Queue','Status')}${rows([1,2,3,4,5,6,7,8,9,10].map(i=>`Case ${i}`),true,CSTAT)}</div>`;
+  if(a.root==='me')return head('My profile','Your details and preferences')+`<div class="pb">${blk('Profile',180)}${blk('Preferences',220)}</div>`;
+  return head('Programs','Every partner program','<button class="btn pri" type="button" disabled>New program</button>')+`<div class="pb">${filt('Status','Core','Program type')}<div class="tbl p4"><div class="th"><span>Program</span><span class="c3">Client</span><span>Status</span><span class="c3">Created</span><span></span></div>${PROGS.map(([n,c,s,d])=>`<button type="button" class="tr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="c3">${esc(c)}</span><span>${stc(s)}</span><span class="c3">${esc(d)}</span><span class="go" aria-hidden="true">→</span></button>`).join('')}</div></div>`;
 }
 function topScreen(a,n){
   if(n.k==='ov'){const T=['Accounts','Applications','Events','Transactions'].map(t=>[t,a.nav.findIndex(m=>m.t===t)]);
-    return head('Overview','Program summary and the way into every part of this program.')+`<div class="pb"><div class="tiles">${T.map(([t,y])=>`<button type="button" class="jt" data-y="${y}">${esc(t)}<small>Open in the left nav</small></button>`).join('')}</div>${blk('Overview content',220)}</div>`}
+    return head('Overview','Program summary and the way into every part of this program')+`<div class="pb"><div class="tiles">${T.map(([t,y])=>`<button type="button" class="jt" data-y="${y}">${esc(t)}<small>Open in the left nav</small></button>`).join('')}</div>${blk('Overview content',220)}</div>`}
   if(n.k==='set')return head(n.t,a.scoped?'Settings for this program':'Settings for this app',zb(a.id,n.t)||'<button class="btn" type="button" disabled>Save</button>')+`<div class="pb"><div class="fields">${(SETF[n.t]||SETF.Rules).map((f,i)=>`<div class="f"><span>${esc(f)}</span><div class="box">${bar(i+1)}</div></div>`).join('')}</div>${blk('More settings',160)}</div>`;
   if(n.k==='ls')return head(n.t,'Balances in this program')+`<div class="pb">${filt('Status')}${rows(BAL,false)}</div>`;
   const c=n.d[0];return head(n.t,n.s||`${c}s in this ${a.scoped?'program':'app'}`)+`<div class="pb">${filt('Status','Updated')}${rows([1,2,3,4,5,6,7,8,9,10].map(i=>`${c} ${i}`),true)}</div>`;
 }
 function detail(a,n,i){
   const name=n.d[i],next=n.d[i+1];
-  return head(name,`${name} in ${n.t}`,zb(a.id,name))+`<div class="pb"><div class="fields"><div class="f"><span>Status</span><span class="stc">${stc('Active')}</span></div>${a.scoped?'<div class="f"><span>Program</span><span class="pn2"></span></div>':''}<div class="f"><span>Created</span><span>Nov 12, 2026</span></div><div class="f"><span>Owner</span>${bar(1)}</div><div class="f"><span>Type</span>${bar(3)}</div><div class="f"><span>Last change</span><span>1 h ago</span></div></div>${next?`<h2>${esc(next)}s</h2>${rows([1,2,3,4,5,6].map(k=>`${next} ${k}`),true)}`:blk('Activity',160)}</div>`;
+  return head(name,`${name} in ${n.t}`,zb(a.id,name))+`<div class="pb"><div class="fields"><div class="f"><span>Status</span><span class="stc">${stc('Active')}</span></div>${a.scoped?'<div class="f"><span>Program</span><span class="pn2"></span></div>':''}<div class="f"><span>Created</span><span>November 12, 2026</span></div><div class="f"><span>Owner</span>${bar(1)}</div><div class="f"><span>Type</span>${bar(3)}</div><div class="f"><span>Last change</span><span>1 hour ago</span></div></div>${next?`<h2>${esc(next)}s</h2>${rows([1,2,3,4,5,6].map(k=>`${next} ${k}`),true)}`:blk('Activity',160)}</div>`;
 }
 function navHtml(a){
   let h=`<div class="nhd">${a.scoped?`<div class="pchip"><div class="pr"><span class="pav">${esc(S.programs.ini)}</span><span class="pn">${esc(S.programs.scope)}</span></div><span class="t-tt-wrap css swr"><button type="button" class="sw t-tt-trigger" aria-label="Switch program">${IC.swap}</button><span class="t-tt end" id="swtip" role="tooltip" aria-hidden="true">Switch program</span></span></div>`:`<span class="an">${esc(a.name)}</span>`}</div><div class="list">`;
@@ -662,7 +664,7 @@ function openZ(key,i,rev){
   const z=rev?Z[key][i].u:Z[key][i],s=st(),a=A(),label=s.x>=(a.nav?2:1)?s.path[s.x]:a.nav[s.y].t;
   $('zd').hidden=false;zIdle();
   peek(false);npShow(false);helpMenu(false);hideToast();zs={key,i,label,rev:!!rev};lastFocus=document.activeElement;
-  $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
+  $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=typeof z.b==='function'?z.b(label):z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
   const sel=$('zs');$('zr').hidden=!z.r;sel.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
   $('zc').className='btn '+(z.err||z.pri?'pri':'dan');$('zc').disabled=!!z.r;
   clearTimeout(zct);$('zd').classList.remove('is-closing');$('zd').classList.add('is-open');
@@ -824,10 +826,10 @@ function searchKeys(e){
 }
 /* Notifications: sample items; each opens its record in one move, like a search result, and is then read */
 const NOTES=[
-  {t:'Case 3 was assigned to you',w:'5 min ago',un:1,go:{app:'cases',x:1,y:0,label:'Case 3'}},
-  {t:'Alert 7 needs review',w:'18 min ago',un:1,go:{app:'sanc',x:2,y:0,label:'Alert 7'}},
-  {t:'Wire 2 is waiting for approval',w:'1 h ago',un:1,go:{app:'rails',x:2,y:1,label:'Wire 2'}},
-  {t:'The API key rotation is due in 7 days',w:'3 h ago',un:0,go:{app:'programs',x:1,y:APPS.find(a=>a.id==='programs').nav.findIndex(n=>n.t==='API settings')}},
+  {t:'Case 3 was assigned to you',w:'5 minutes ago',un:1,go:{app:'cases',x:1,y:0,label:'Case 3'}},
+  {t:'Alert 7 needs review',w:'18 minutes ago',un:1,go:{app:'sanc',x:2,y:0,label:'Alert 7'}},
+  {t:'Wire 2 is waiting for approval',w:'1 hour ago',un:1,go:{app:'rails',x:2,y:1,label:'Wire 2'}},
+  {t:'API key rotation due December 17, 11:59\u00a0PM\u00a0CT',w:'3 hours ago',un:0,go:{app:'programs',x:1,y:APPS.find(a=>a.id==='programs').nav.findIndex(n=>n.t==='API settings')}},
   {t:'Sweep 4 ran',w:'Yesterday',un:0,go:{app:'liq',x:2,y:2,label:'Sweep 4'}}];
 const noteWhere=g=>{const a=APPS.find(x=>x.id===g.app);return a.list?a.name:`${a.name} › ${a.nav[g.y].t}`};
 function notes(){
