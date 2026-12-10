@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case Management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case Management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position, and its Loading switch makes every screen, app switch, search and confirm wait a set time while a dot matrix loader and skeleton rows stand in for the content.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -210,6 +210,57 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .mc.here{background:var(--blue)}
 .mc.here.zr::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:3px}
 .lg{color:var(--ink3)}
+/* Loading, off until the map card's switch turns it on. Three transitions.dev pieces, each with its own tokens:
+   the Matrix dot loader (scan, rounded, dots doubled to 4 px), the Skeleton loader and reveal on each screen,
+   and the Toggle for the switch. */
+:root{--matrix-cycle:1200ms;--matrix-base:#d9d9d9;--matrix-active:#85858f;--matrix-ease:ease-in-out;--matrix-dot:4px}
+.t-matrix{display:grid;grid-template-columns:repeat(4,var(--matrix-dot));grid-auto-rows:var(--matrix-dot);gap:var(--matrix-dot)}
+.t-matrix i{display:block;background:var(--matrix-base);animation:t-matrix-pulse var(--matrix-cycle) var(--matrix-ease) infinite;animation-delay:calc(var(--d,0)*1ms)}
+.t-matrix i.is-gap{visibility:hidden;animation:none}
+@keyframes t-matrix-pulse{0%,45%,100%{background-color:var(--matrix-base)}15%{background-color:var(--matrix-active)}}
+@media (prefers-reduced-motion:reduce){.t-matrix i{animation:none!important}}
+:root{--pulse-dur:1000ms;--pulse-count:1;--pulse-min:.5;--reveal-dur:400ms;--reveal-blur:2px;--reveal-ease:ease-in-out}
+.pg{position:relative}
+.t-skel-skeleton{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;opacity:1;filter:blur(0);transition:opacity var(--reveal-dur) var(--reveal-ease),filter var(--reveal-dur) var(--reveal-ease)}
+.t-skel .pb{opacity:0;filter:blur(var(--reveal-blur));transition:opacity var(--reveal-dur) var(--reveal-ease),filter var(--reveal-dur) var(--reveal-ease),padding var(--push-dur) var(--push-ease)}
+.t-skel.is-revealed .t-skel-skeleton{opacity:0;filter:blur(var(--reveal-blur))}
+.t-skel.is-revealed .pb{opacity:1;filter:blur(0)}
+.t-skel.is-resetting .t-skel-skeleton,.t-skel.is-resetting .pb{transition:none!important}
+.t-skel-skeleton.is-pulsing>*{animation:t-skel-pulse var(--pulse-dur) ease-in-out var(--pulse-count)}
+@keyframes t-skel-pulse{0%,100%{opacity:1}50%{opacity:var(--pulse-min)}}
+@media (prefers-reduced-motion:reduce){.t-skel-skeleton,.t-skel .pb{transition:none!important}.t-skel-skeleton.is-pulsing>*{animation:none!important}}
+.sk{position:absolute;box-sizing:border-box;display:block}
+.skb{background:#fff;border:1px solid var(--line);border-radius:12px}
+.skb.r8{border-radius:8px}
+.skb.r10{border-radius:10px}
+.skh{background:var(--bg);border-radius:11px 11px 0 0}
+.skr{background:var(--line)}
+.skl{border-radius:4px;background:var(--line)}
+/* while a screen loads, the dots sit after its title, centred on the title's line */
+.ld .ttl{display:inline-block;vertical-align:top}
+.hl{display:inline-grid;vertical-align:top;margin:9px 0 0 16px}
+.t-skel .hl{transition:opacity var(--reveal-dur) var(--reveal-ease)}
+.t-skel.is-revealed .hl{opacity:0}
+.sload{display:flex;align-items:center;gap:12px;padding:12px 10px;color:var(--ink2)}
+.btn.busy{position:relative;color:transparent!important}
+.btn.busy .t-matrix{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--matrix-base:rgba(255,255,255,.35);--matrix-active:#fff}
+:root{--toggle-dur:350ms;--toggle-travel:14.66px;--toggle-ov1:1px;--toggle-ov2:0px;--toggle-track:0ms;--toggle-ease:cubic-bezier(0.34,1.35,0.64,1)}
+.t-toggle{transition:background var(--toggle-track) var(--toggle-ease)}
+.t-toggle-thumb{translate:0 0;will-change:translate}
+.t-toggle[data-on="true"] .t-toggle-thumb{translate:var(--toggle-travel) 0}
+.t-toggle.is-init[data-on="true"] .t-toggle-thumb{animation:t-toggle-on var(--toggle-dur) var(--toggle-ease) both}
+.t-toggle.is-init[data-on="false"] .t-toggle-thumb{animation:t-toggle-off var(--toggle-dur) var(--toggle-ease) both}
+@keyframes t-toggle-on{0%{translate:0 0}55%{translate:calc(var(--toggle-travel) + var(--toggle-ov1)) 0}80%{translate:calc(var(--toggle-travel) - var(--toggle-ov2)) 0}100%{translate:var(--toggle-travel) 0}}
+@keyframes t-toggle-off{0%{translate:var(--toggle-travel) 0}55%{translate:calc(0px - var(--toggle-ov1)) 0}80%{translate:var(--toggle-ov2) 0}100%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.t-toggle-thumb{animation:none!important}}
+.ldg{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.ldg label{font-size:13px;line-height:20px;font-weight:500;color:var(--ink);cursor:pointer}
+.ldg .t-toggle{flex:none;width:calc(18px + var(--toggle-travel));height:18px;padding:2px;border:0;border-radius:9px;background:var(--line2);box-sizing:border-box;display:block}
+.ldg .t-toggle[data-on="true"]{background:var(--blue)}
+.ldg .t-toggle-thumb{display:block;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(27,28,53,.25)}
+.lseg{margin-left:auto;flex:none;display:flex;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.lseg button{height:24px;padding:0 6px;white-space:nowrap;border:0;border-radius:6px;background:none;color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+.lseg button[aria-checked=true]{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(27,28,53,.12)}
 .toast{position:fixed;left:50%;bottom:24px;z-index:65;display:flex;align-items:center;gap:16px;box-sizing:border-box;min-height:44px;padding:6px 6px 6px 16px;transform:translate(-50%,16px);opacity:0;visibility:hidden;border-radius:8px;background:var(--ink);color:#fff;transition:opacity .25s var(--ease-io),transform .25s var(--ease-io),visibility 0s linear .25s;width:max-content;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0);visibility:visible;transition-delay:0s}
 .toast:not(.on){pointer-events:none}
@@ -233,6 +284,7 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .ph{padding:calc(var(--pt,0px) + 20px) 16px 16px}
 .cell.nv .ph{--pt:var(--nh)}
 h1{font-size:28px;line-height:36px}
+.hl{margin-top:4px}
 .pb{padding:16px}
 .th,.tr,.p4 .th,.p4 .tr{grid-template-columns:minmax(0,1fr) auto 20px}
 .c3{display:none}
@@ -264,6 +316,7 @@ h1{font-size:28px;line-height:36px}
   <div class="lay"><div id="L2" class="z2"><i></i>Z 2 · dialogs, errors and search, over a scrim</div><div id="L1"><i></i>Z 1 · left nav, glass</div><div id="L0" class="lit"><i></i>Z 0 · screens</div></div>
   <div class="mapw" aria-hidden="true"><span></span><span>X deeper →</span><span class="ay">Y left nav →</span><div class="mini" id="mini"></div></div>
   <div class="lg">Keys: ⌘K search, ↑ ↓ left nav, → open, ← back, Esc closes Z, ⌘Z undo, M map. Sample data and blockout screens. Liquidity and Sanctions navs are placeholders.</div>
+  <div class="ldg"><button class="t-toggle" id="ldOn" type="button" role="switch" aria-checked="false" data-on="false"><span class="t-toggle-thumb"></span></button><label for="ldOn">Loading</label><div class="lseg" id="ldLen" role="radiogroup" aria-label="Load length"><button type="button" role="radio" aria-checked="false" tabindex="-1" data-ms="600">0.6 s</button><button type="button" role="radio" aria-checked="true" tabindex="0" data-ms="1200">1.2 s</button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-ms="2000">2 s</button></div></div>
 </aside>
 <div class="z" id="z">
   <div class="scrim"></div>
@@ -396,6 +449,50 @@ APPS.filter(a=>a.id).forEach(a=>{
 document.querySelectorAll('.pn2').forEach(e=>e.textContent=S.programs.scope);
 $('am').innerHTML=APPS.map(a=>a.sep?'<div class="amd" role="separator"></div>':`<button type="button" class="ami" role="menuitemradio" aria-checked="false" data-app="${a.id}"><span class="tile">${IC[a.ic]}</span><span class="tx"><b>${esc(a.name)}</b>${a.desc?`<small>${esc(a.desc)}</small>`:''}</span>${IC.check}</button>`).join('');
 
+/* Loading: off until the map card's switch turns it on. Each load shows the screen's skeleton, shaped from the screen's
+   own layout, with the Matrix dot loader after the title for LOAD.ms; then the content cross-fades in
+   (transitions.dev Skeleton loader and reveal). Search results and confirm buttons wait the same length. */
+const LOAD={on:false,ms:1200},MCYC=parseFloat(RS.getPropertyValue('--matrix-cycle'))||1200,REVEAL=parseFloat(RS.getPropertyValue('--reveal-dur'))||400;
+const M_CORNERS=[0,3,12,15];
+/* transitions.dev Matrix dot loader: sixteen dots, the variant is a delay table. Scan: col * cycle/10; rounded drops the corners */
+function matrix(cls=''){
+  const l=document.createElement('span');l.className='t-matrix'+(cls?' '+cls:'');l.dataset.variant='scan';l.dataset.rounded='true';l.setAttribute('aria-hidden','true');
+  for(let idx=0;idx<16;idx++){const dot=document.createElement('i');if(M_CORNERS.includes(idx))dot.className='is-gap';else dot.style.setProperty('--d',String(Math.round(idx%4*(MCYC/10))));l.append(dot)}
+  return l;
+}
+function skeleton(pg){
+  const sk=document.createElement('div');sk.className='t-skel-skeleton is-pulsing';sk.setAttribute('aria-hidden','true');
+  const R=el=>{let x=0,y=0,e=el;while(e&&e!==pg){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
+  const add=(cls,x,y,w,h)=>{const d=document.createElement('i');d.className='sk '+cls;d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;sk.append(d)};
+  let n=0;const fr=()=>.3+((n++*37)%45)/100,shown=el=>el.offsetWidth>0&&el.offsetHeight>0;
+  const line=(r,f=fr(),pad=0)=>add('skl',r.x+pad,r.y+Math.round((r.h-8)/2),Math.max(16,Math.round((r.w-pad*2)*f)),8);
+  for(const c of pg.querySelector('.pb').children){if(!shown(c))continue;const r=R(c);
+    if(c.matches('.tbl')){add('skb',r.x,r.y,r.w,r.h);
+      for(const row of c.children){const rr=R(row),th=row.matches('.th');if(th)add('skh',rr.x,rr.y,rr.w,rr.h);else add('skr',rr.x,rr.y,rr.w,1);
+        [...row.children].slice(0,-1).forEach(x=>{if(shown(x))line(R(x),th?.3:fr())})}}
+    else if(c.matches('.fields')){add('skb',r.x,r.y,r.w,r.h);for(const f of c.children)if(shown(f))[...f.children].forEach((x,j)=>{if(shown(x))line(R(x),j?fr():.45)})}
+    else if(c.matches('.filt')){for(const x of c.children)if(shown(x)){const q=R(x);add('skb r8',q.x,q.y,q.w,q.h);line(q,.5,12)}}
+    else if(c.matches('.tiles')){for(const x of c.children)if(shown(x)){const q=R(x);add('skb',q.x,q.y,q.w,q.h);add('skl',q.x+16,q.y+18,Math.round(q.w*.45),8);add('skl',q.x+16,q.y+q.h-26,Math.round(q.w*.6),8)}}
+    else if(c.matches('.hs')){const q=R(c.querySelector('.sbar'));add('skb r10',q.x,q.y,q.w,q.h);line(q,.5,14)}
+    else if(c.matches('h2'))line(r,.2);
+    else{add('skb',r.x,r.y,r.w,r.h);add('skl',r.x+Math.round(r.w*.35),r.y+Math.round(r.h/2)-4,Math.round(r.w*.3),8)}
+  }
+  sk.style.height=pg.scrollHeight+'px';
+  return sk;
+}
+function unload(c){
+  if(!c||!c._ld)return;clearTimeout(c._ld.t);c._ld=null;const pg=c.querySelector('.pg');
+  pg.querySelectorAll('.t-skel-skeleton,.hl').forEach(e=>e.remove());pg.classList.remove('t-skel','is-revealed','is-resetting');pg.removeAttribute('aria-busy');
+  c.classList.remove('ld');c.querySelector('.pb').inert=false;
+}
+function load(c){
+  if(!LOAD.on||!c)return;unload(c);
+  const pg=c.querySelector('.pg'),pb=pg.querySelector('.pb'),L=c._ld={t:0};
+  const sk=skeleton(pg);pg.classList.add('t-skel','is-resetting');pg.append(sk);
+  c.querySelector('.ttl').after(matrix('hl'));c.classList.add('ld');pg.setAttribute('aria-busy','true');pb.inert=true;
+  void pg.offsetWidth;pg.classList.remove('is-resetting');
+  L.t=setTimeout(()=>{if(c._ld!==L)return;pg.classList.add('is-revealed');pb.inert=false;L.t=setTimeout(()=>{if(c._ld===L)unload(c)},RM?0:REVEAL+40)},LOAD.ms);
+}
 function place(p){const s=S[p.a.id];for(const k in p.cells){const c=p.cells[k],x=+c.dataset.x,y=x?+c.dataset.y:s.y;c.style.width=W+'px';c.style.height=H+'px';c.style.transform=`translate(${x*(W+G)}px,${y*(H+G)}px)`}p.world.style.width=(p.maxX+1)*(W+G)+'px';p.world.style.height=p.rows*(H+G)+'px'}
 function cam(p,ms){const s=S[p.a.id];p.world.style.transitionDuration=ms+'ms';p.world.style.transform=`translate3d(${-s.x*(W+G)}px,${-s.y*(H+G)}px,0)`}
 const cellOf=id=>{const p=PL[id],s=S[id];return s.x===0?p.cells['0,0']:p.cells[s.x+','+s.y]};
@@ -429,7 +526,7 @@ function go(nx,ny,kind,info,axo){
   inertAll(cur);
   const ax=axo||(dy?'y':'x');
   cam(p,0);push(p,old,cellOf(cur),ax,ax==='y'?Math.sign(dy):Math.sign(dx));
-  navState();
+  navState();load(cellOf(cur));
   ui(kind,info,dy);
   if(kind[0]==='X'||kind==='J')cellOf(cur).querySelector('.ttl').focus({preventScroll:true});
 }
@@ -492,7 +589,7 @@ function ui(kind,info,dy=0){
 }
 function openZ(key,i,rev){
   const z=rev?Z[key][i].u:Z[key][i],s=st(),a=A(),label=s.x>=(a.nav?2:1)?s.path[s.x]:a.nav[s.y].t;
-  $('zd').hidden=false;
+  $('zd').hidden=false;zIdle();
   peek(false);hideToast();zs={key,i,label,rev:!!rev};lastFocus=document.activeElement;
   $('zi').hidden=!z.err;$('zt').textContent=z.t(label);$('zb').textContent=z.b;$('zc').textContent=z.c;$('zx').textContent=z.x||'Cancel';
   const sel=$('zs');$('zr').hidden=!z.r;sel.innerHTML=z.r?'<option value="">Choose a reason</option>'+z.r.map(r=>`<option>${esc(r)}</option>`).join(''):'';
@@ -501,6 +598,16 @@ function openZ(key,i,rev){
   $('z').classList.add('on');document.body.classList.add('zon');$('app').inert=true;
   ui('Z+',z.err?`The "${z.t(label)}" error`:`The ${z.a.toLowerCase()} confirmation`);
   setTimeout(()=>(z.r?sel:$('zx')).focus(),60);
+}
+/* Confirm with loading on: the button shows the loader until the action completes, then the dialog closes */
+let zBusy=0;
+function zIdle(){clearTimeout(zBusy);zBusy=0;const b=$('zc');b.classList.remove('busy');b.removeAttribute('aria-busy');b.querySelector('.t-matrix')?.remove();$('zx').disabled=false;$('zs').disabled=false}
+function confirmZ(){
+  if(!zs||zBusy)return;if(!LOAD.on){closeZ(true);return}
+  const z0=Z[zs.key][zs.i],z=zs.rev?z0.u:z0,b=$('zc');
+  b.classList.add('busy');b.setAttribute('aria-busy','true');b.append(matrix());$('zx').disabled=true;$('zs').disabled=true;
+  ui('U',`${z.c} is running. The button shows the loader until it completes, then the dialog closes.`);
+  zBusy=setTimeout(()=>{zIdle();closeZ(true)},LOAD.ms);
 }
 function closeZ(ok){
   if(!zs)return;const{key,i,label,rev}=zs,z0=Z[key][i],z=rev?z0.u:z0,s=st();zs=null;
@@ -562,8 +669,9 @@ function find(q){
 let sOpen=false,sres=[],sact=0,sfrom='sq',spt=0;
 const zOn=()=>!!zs||sOpen;
 const SLIST={sq:'sr',hq:'hr'};
+let sPend=0;
 function runSearch(id){
-  const inp=$(id),lst=$(SLIST[id]);sfrom=id;sres=find(inp.value);sact=0;
+  const inp=$(id),lst=$(SLIST[id]);clearTimeout(sPend);sPend=0;lst.removeAttribute('aria-busy');sfrom=id;sres=find(inp.value);sact=0;
   if(!sres.length){lst.innerHTML=`<div class="sempty">No matches for “${esc(inp.value.trim())}”.</div>`;inp.removeAttribute('aria-activedescendant');return}
   let h='',g='';
   sres.forEach((r,n)=>{if(r.g!==g){g=r.g;h+=`<div class="sg" role="presentation">${esc(g.toUpperCase())}</div>`}
@@ -571,8 +679,15 @@ function runSearch(id){
     h+=`<div class="so" role="option" id="${id}-o${n}" data-n="${n}" aria-selected="${n===sact}"><span class="sot"><b>${esc(r.e.t())}</b><small>${esc(r.e.u())}</small></span><span class="sok">${kind}${r.e.act?'<span class="zt">Z</span>':''}</span></div>`});
   lst.innerHTML=h;inp.setAttribute('aria-activedescendant',`${id}-o0`);
 }
+/* typing with loading on: the list shows the loader until the results arrive, LOAD.ms after the last key */
+function typed(id){
+  if(!LOAD.on){runSearch(id);return}
+  const lst=$(SLIST[id]);clearTimeout(sPend);sfrom=id;sres=[];sact=0;$(id).removeAttribute('aria-activedescendant');lst.setAttribute('aria-busy','true');
+  if(!lst.querySelector('.sload')){lst.innerHTML='';const r=document.createElement('div');r.className='sload';r.append(matrix(),'Searching');lst.append(r)}
+  sPend=setTimeout(()=>runSearch(id),LOAD.ms);
+}
 function setAct(n){const lst=$(SLIST[sfrom]);if(!sres.length)return;sact=(n+sres.length)%sres.length;lst.querySelectorAll('.so').forEach(o=>o.setAttribute('aria-selected',String(+o.dataset.n===sact)));const o=lst.querySelector(`[data-n="${sact}"]`);$(sfrom).setAttribute('aria-activedescendant',o.id);o.scrollIntoView({block:'nearest'})}
-function homeResults(show){const l=$('hr');if(!l)return;l.hidden=!show;$('hq').setAttribute('aria-expanded',String(show));if(show)runSearch('hq')}
+function homeResults(show,typing){const l=$('hr');if(!l)return;l.hidden=!show;$('hq').setAttribute('aria-expanded',String(show));if(show){if(typing)typed('hq');else runSearch('hq')}else if(sfrom==='hq'){clearTimeout(sPend);sPend=0}}
 function findAny(){
   if(sOpen){$('sq').select();return}
   if(cur==='home'){menu(false);const q=$('hq');q.focus();homeResults(true);return}
@@ -588,7 +703,7 @@ function openSearch(){
   setTimeout(()=>$('sq').focus(),30);
 }
 function closeSearch(keep){
-  if(!sOpen)return;sOpen=false;const sp=$('sp');sp.classList.remove('is-open');sp.classList.add('is-closing');clearTimeout(spt);spt=setTimeout(()=>{sp.classList.remove('is-closing');sp.hidden=true},closeMs);
+  if(!sOpen)return;sOpen=false;clearTimeout(sPend);sPend=0;const sp=$('sp');sp.classList.remove('is-open');sp.classList.add('is-closing');clearTimeout(spt);spt=setTimeout(()=>{sp.classList.remove('is-closing');sp.hidden=true},closeMs);
   if(keep)return;
   $('z').classList.remove('on');document.body.classList.remove('zon');$('app').inert=false;
   ui('Z-','Search closed, back on the screen.');
@@ -614,7 +729,7 @@ function jump(t){
   if(s.x===t.x&&s.y===t.y){
     if(!t.label||s.path[t.x]===t.label)return;
     settlePush(p);prepRecord(cur,t.x,t.y,t.label);const c=cellOf(cur),bx=s.x*(W+G),by=s.y*(H+G);
-    c.animate([{transform:`translate(${bx+PUSH.dist}px,${by}px)`,opacity:0},{transform:`translate(${bx}px,${by}px)`,opacity:1}],{duration:RM?0:PUSH.dur,easing:PUSH.ease});
+    c.animate([{transform:`translate(${bx+PUSH.dist}px,${by}px)`,opacity:0},{transform:`translate(${bx}px,${by}px)`,opacity:1}],{duration:RM?0:PUSH.dur,easing:PUSH.ease});load(c);
     ui('J',`Search → ${name}: one move. It pushes in from the right in place.`);c.querySelector('.ttl').focus({preventScroll:true});return;
   }
   if(t.label)prepRecord(cur,t.x,t.y,t.label);else s.path.length=Math.min(s.path.length,2);
@@ -632,15 +747,15 @@ function pick(n){
   openZ(key,i,rev);
 }
 function searchKeys(e){
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else setAct(sact+(e.key==='ArrowDown'?1:-1))}
-  else if(e.key==='Enter'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else pick(sact)}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else if(!sPend)setAct(sact+(e.key==='ArrowDown'?1:-1))}
+  else if(e.key==='Enter'){e.preventDefault();if(e.target.id==='hq'&&$('hr').hidden)homeResults(true);else{if(sPend)runSearch(e.target.id);pick(sact)}}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(e.target.id==='sq')closeSearch();else{e.target.value='';homeResults(false)}}
 }
 function menu(open){$('am').classList.toggle('on',open);$('grid').setAttribute('aria-expanded',String(open));$('gsw').dataset.state=open?'b':'a';if(open)$('am').querySelector('[aria-checked=true]').focus()}
 function switchApp(id,opt={}){
   menu(false);if(id===cur)return;
   clearTimeout(peekT);const o=PL[cur];o.el.classList.remove('on','peek');o.el.classList.add('gone');o.el.inert=true;
-  cur=id;const p=PL[id];p.el.style.transition='none';p.el.classList.remove('gone');void p.el.offsetWidth;p.el.style.transition='';p.el.classList.add('on');p.el.inert=false;
+  cur=id;const p=PL[id];p.el.style.transition='none';p.el.classList.remove('gone');void p.el.offsetWidth;p.el.style.transition='';p.el.classList.add('on');p.el.inert=false;load(cellOf(cur));
   buildMini();crumbN=0;navState();ui('P',opt.msg||`New app, new plane: ${p.a.name}. ${p.a.nav?'It has its own left nav and its own map.':'It has no left nav.'}`);
   (opt.focus?cellOf(cur).querySelector('.ttl'):$('grid')).focus({preventScroll:true});
 }
@@ -674,11 +789,19 @@ $('am').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b
 document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false)});
 $('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttribute('aria-pressed',String(!hud.hidden))});
 $('zx').addEventListener('click',()=>closeZ(false));
+const ldR=[...$('ldLen').querySelectorAll('[role=radio]')],secs=ms=>`${ms/1000} s`;
+function setLoad(on){LOAD.on=on;const t=$('ldOn');t.classList.add('is-init');t.dataset.on=String(on);t.setAttribute('aria-checked',String(on));
+  ui('U',on?`Loading on: screen moves, app switches, search and confirms show the Matrix dot loader for ${secs(LOAD.ms)}.`:'Loading off: screens, results and actions show at once.')}
+function setLen(b,focus){LOAD.ms=+b.dataset.ms;ldR.forEach(r=>{const on=r===b;r.setAttribute('aria-checked',String(on));r.tabIndex=on?0:-1});if(focus)b.focus();
+  ui('U',`Each load lasts ${secs(LOAD.ms)}.${LOAD.on?'':' Turn Loading on to see it.'}`)}
+$('ldOn').addEventListener('click',()=>setLoad(!LOAD.on));
+$('ldLen').addEventListener('click',e=>{const b=e.target.closest('[role=radio]');if(b)setLen(b)});
+$('ldLen').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const i=ldR.findIndex(r=>r.getAttribute('aria-checked')==='true');setLen(ldR[(i+d+ldR.length)%ldR.length],true)});
 $('tu').addEventListener('click',doUndo);
 $('srch').addEventListener('click',findAny);
-$('sq').addEventListener('input',()=>runSearch('sq'));
+$('sq').addEventListener('input',()=>typed('sq'));
 $('sq').addEventListener('keydown',searchKeys);
-$('hq').addEventListener('input',()=>homeResults(true));
+$('hq').addEventListener('input',()=>homeResults(true,true));
 $('hq').addEventListener('focus',()=>homeResults(true));
 $('hq').addEventListener('blur',()=>homeResults(false));
 $('hq').addEventListener('keydown',searchKeys);
@@ -689,21 +812,21 @@ $('toast').addEventListener('mouseenter',()=>clearTimeout(tt));
 $('toast').addEventListener('mouseleave',()=>{const t=$('toast');if(t.classList.contains('on')&&!t.contains(document.activeElement))armToast()});
 $('toast').addEventListener('focusin',()=>clearTimeout(tt));
 $('toast').addEventListener('focusout',e=>{const t=$('toast');if(t.classList.contains('on')&&!t.contains(e.relatedTarget))armToast()});
-$('zc').addEventListener('click',()=>closeZ(true));
+$('zc').addEventListener('click',confirmZ);
 $('zs').addEventListener('change',e=>{$('zc').disabled=!e.target.value});
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(!zs)findAny();return}
   if(sOpen){if(e.key==='Escape'){e.preventDefault();closeSearch()}else if(e.key==='Tab'){e.preventDefault();$('sq').focus()}return}
   if(e.key==='Escape')tip(false);
   if(!zs&&e.key==='Escape'&&peeking()){peek(false);return}
-  if(zs){if(e.key==='Escape'){e.preventDefault();closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
+  if(zs){if(e.key==='Escape'){e.preventDefault();if(!zBusy)closeZ(false)}else if(e.key==='Tab'){const f=[...$('z').querySelectorAll('button,select')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return}
   if($('am').classList.contains('on')){if(e.key==='Escape'){menu(false);$('grid').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const f=[...$('am').querySelectorAll('.ami')];const i=f.indexOf(document.activeElement);f[(i+(e.key==='ArrowDown'?1:-1)+f.length)%f.length].focus()}return}
   if(undo&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();doUndo();return}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   const p=pl(),inNav=p.nav&&p.nav.contains(document.activeElement);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!p.nav||st().x===0)return;e.preventDefault();navTo(st().y+(e.key==='ArrowDown'?1:-1));if(inNav)p.nav.querySelector('.ni[aria-current]')?.focus({preventScroll:true})}
   else if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();back()}
-  else if(e.key==='ArrowRight'){const f=cellOf(cur).querySelector('[data-go],[data-prog]');if(f){e.preventDefault();f.click()}}
+  else if(e.key==='ArrowRight'){const f=cellOf(cur).querySelector('[data-go],[data-prog]');if(f&&!f.closest('[inert]')){e.preventDefault();f.click()}}
   else if(e.key==='m'||e.key==='M')$('mapT').click();
 });
 

@@ -17,4 +17,12 @@ Keys: ⌘K or Ctrl+K search, ↑ ↓ left nav, → open, ← back, Esc closes a 
 
 The map card (X, Y and Z position, layers and keys) is hidden at start; the Map button in the top bar shows it.
 
-Motion: the push uses `--push-dur` 300 ms, `--push-distance` 40 px, `--push-drift` 16 px and `--push-ease` cubic-bezier(0.22, 1, 0.36, 1), tuned in a separate test page. Switching apps and the left nav (show, dismiss, peek, and the screen making room) use the same timing and curve. The grid icon swap and the dialog open and close come from transitions.dev; everything else eases in and out.
+**Loading** is off at start. The Loading switch at the bottom of the map card turns it on, and the length control next to it sets each load to 0.6 s, 1.2 s (the default) or 2 s. While it is on:
+
+- Every screen move (X, Y, back, a search jump) and every app switch loads. The title shows at once with the Matrix dot loader after it, skeleton rows shaped from the screen's own layout stand in for the content, and then the content cross-fades in.
+- Typing in search shows the loader in the results list until the results arrive. Enter while it is still loading takes the first result.
+- After Confirm, the confirm button shows the loader until the action completes, then the dialog closes. Cancel and Esc wait until then.
+
+The Map button is hidden on phones, so there the card, and the switch, open only with the M key.
+
+Motion: the push uses `--push-dur` 300 ms, `--push-distance` 40 px, `--push-drift` 16 px and `--push-ease` cubic-bezier(0.22, 1, 0.36, 1), tuned in a separate test page. Switching apps and the left nav (show, dismiss, peek, and the screen making room) use the same timing and curve. The grid icon swap, the dialog open and close, and the loading pieces (Matrix dot loader in its scan variant with the corners dropped and the dots doubled to 4 px, Skeleton loader and reveal, and the Toggle on the card) come from transitions.dev with their own tokens; everything else eases in and out.
