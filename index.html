@@ -852,7 +852,7 @@ stage.addEventListener('mouseover',e=>{if(peeking()&&e.target.closest('.plane.on
 stage.addEventListener('mouseout',e=>{const l=e.target.closest('.plane.on .left');if(l&&peeking()&&!l.contains(e.relatedTarget)&&e.relatedTarget!==$('edge'))peekSoon(false,300)});
 $('grid').addEventListener('click',e=>{e.stopPropagation();menu(!$('am').classList.contains('on'))});
 $('am').addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(b)switchApp(b.dataset.app)});
-document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false);if(!e.target.closest('#helpw'))helpMenu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('#am'))$('am').classList.contains('on')&&menu(false);if(!e.target.closest('#helpw'))helpMenu(false);if(npOn()&&!e.target.closest('#np,#bell'))npShow(false)});
 $('mapT').addEventListener('click',()=>{hud.hidden=!hud.hidden;$('mapT').setAttribute('aria-pressed',String(!hud.hidden))});
 $('zx').addEventListener('click',()=>closeZ(false));
 const ldR=[...$('ldLen').querySelectorAll('[role=radio]')],secs=ms=>`${ms/1000} s`;
@@ -865,7 +865,7 @@ $('ldLen').addEventListener('click',e=>{const b=e.target.closest('[role=radio]')
 $('ldLen').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const i=ldR.findIndex(r=>r.getAttribute('aria-checked')==='true');setLen(ldR[(i+d+ldR.length)%ldR.length],true)});
 $('tu').addEventListener('click',doUndo);
 $('srch').addEventListener('click',findAny);
-/* bell: hovering peeks the panel, clicking keeps it open (keyboard lands on the first item), clicking again closes it */
+/* bell: hovering peeks the panel, clicking keeps it open (keyboard lands on the first item); clicking the bell again, clicking outside the panel or Esc closes it */
 notes();
 $('bell').addEventListener('mouseenter',()=>{if(!npPin&&!zOn())npSoon(true,60)});
 $('bell').addEventListener('mouseleave',()=>{if(!npPin&&npOn())npSoon(false,300);else if(!npPin)clearTimeout(npT)});
