@@ -211,9 +211,9 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .mc.here.zr::after{content:"";position:absolute;inset:-3px;border:2px solid var(--red);border-radius:3px}
 .lg{color:var(--ink3)}
 /* Loading, off until the map card's switch turns it on. Three transitions.dev pieces, each with its own tokens:
-   the Matrix dot loader (scan, rounded, dots doubled to 4 px), the Skeleton loader and reveal on each screen,
+   the Matrix dot loader (scan, all 16 dots, 2 px as shipped), the Skeleton loader and reveal on each screen,
    and the Toggle for the switch. */
-:root{--matrix-cycle:1200ms;--matrix-base:#d9d9d9;--matrix-active:#85858f;--matrix-ease:ease-in-out;--matrix-dot:4px}
+:root{--matrix-cycle:1200ms;--matrix-base:#d9d9d9;--matrix-active:#85858f;--matrix-ease:ease-in-out;--matrix-dot:2px}
 .t-matrix{display:grid;grid-template-columns:repeat(4,var(--matrix-dot));grid-auto-rows:var(--matrix-dot);gap:var(--matrix-dot)}
 .t-matrix i{display:block;background:var(--matrix-base);animation:t-matrix-pulse var(--matrix-cycle) var(--matrix-ease) infinite;animation-delay:calc(var(--d,0)*1ms)}
 .t-matrix i.is-gap{visibility:hidden;animation:none}
@@ -238,7 +238,7 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .skl{border-radius:4px;background:var(--line)}
 /* while a screen loads, the dots sit after its title, centred on the title's line */
 .ld .ttl{display:inline-block;vertical-align:top}
-.hl{display:inline-grid;vertical-align:top;margin:9px 0 0 16px}
+.hl{display:inline-grid;vertical-align:top;margin:16px 0 0 12px}
 .t-skel .hl{transition:opacity var(--reveal-dur) var(--reveal-ease)}
 .t-skel.is-revealed .hl{opacity:0}
 .sload{display:flex;align-items:center;gap:12px;padding:12px 10px;color:var(--ink2)}
@@ -284,7 +284,7 @@ h2{margin:8px 0 -4px;font-size:16px;line-height:24px;font-weight:500}
 .ph{padding:calc(var(--pt,0px) + 20px) 16px 16px}
 .cell.nv .ph{--pt:var(--nh)}
 h1{font-size:28px;line-height:36px}
-.hl{margin-top:4px}
+.hl{margin-top:11px}
 .pb{padding:16px}
 .th,.tr,.p4 .th,.p4 .tr{grid-template-columns:minmax(0,1fr) auto 20px}
 .c3{display:none}
@@ -454,10 +454,10 @@ $('am').innerHTML=APPS.map(a=>a.sep?'<div class="amd" role="separator"></div>':`
    (transitions.dev Skeleton loader and reveal). Search results and confirm buttons wait the same length. */
 const LOAD={on:false,ms:1200},MCYC=parseFloat(RS.getPropertyValue('--matrix-cycle'))||1200,REVEAL=parseFloat(RS.getPropertyValue('--reveal-dur'))||400;
 const M_CORNERS=[0,3,12,15];
-/* transitions.dev Matrix dot loader: sixteen dots, the variant is a delay table. Scan: col * cycle/10; rounded drops the corners */
+/* transitions.dev Matrix dot loader: sixteen dots, the variant is a delay table. Scan: col * cycle/10. Square: all sixteen dots show */
 function matrix(cls=''){
-  const l=document.createElement('span');l.className='t-matrix'+(cls?' '+cls:'');l.dataset.variant='scan';l.dataset.rounded='true';l.setAttribute('aria-hidden','true');
-  for(let idx=0;idx<16;idx++){const dot=document.createElement('i');if(M_CORNERS.includes(idx))dot.className='is-gap';else dot.style.setProperty('--d',String(Math.round(idx%4*(MCYC/10))));l.append(dot)}
+  const l=document.createElement('span');l.className='t-matrix'+(cls?' '+cls:'');l.dataset.variant='scan';l.dataset.rounded='false';l.setAttribute('aria-hidden','true');
+  for(let idx=0;idx<16;idx++){const dot=document.createElement('i');if(l.dataset.rounded==='true'&&M_CORNERS.includes(idx))dot.className='is-gap';else dot.style.setProperty('--d',String(Math.round(idx%4*(MCYC/10))));l.append(dot)}
   return l;
 }
 function skeleton(pg){
