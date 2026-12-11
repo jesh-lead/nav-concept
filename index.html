@@ -208,9 +208,12 @@ button.tr:hover{background:var(--tint)}
 .sot small{font-size:12px;line-height:16px;color:var(--ink2)}
 .sok{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
 .sempty{padding:12px 10px;color:var(--ink2)}
-/* Search scope: a chip in the panel's field names the app search was opened in; × or Backspace in an empty field removes it */
+/* Search scope: a chip in the panel's field names the app search was opened in, whose results come first; results
+   from other apps follow under a divider. × or Backspace in an empty field removes the scope */
 .schip{flex:none;display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 4px 0 10px;border-radius:14px;background:var(--bs);color:var(--bt);font:500 13px/20px Inter,system-ui,sans-serif;white-space:nowrap}
 .schip[hidden]{display:none}
+.sg.out{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.sempty.sin{padding:10px 10px 0}
 .schip button{width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--bt);font:16px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .schip button:hover{background:rgba(34,85,224,.12)}
 .hcard{font:inherit;color:var(--ink);cursor:pointer;align-content:center;gap:4px}
@@ -708,8 +711,8 @@ function doUndo(){
   if(hadFocus){const c=cellOf(cur),b=id===cur&&c.querySelector('.ttl').textContent===label&&c.querySelector(`[data-z="${CSS.escape(key)}"][data-i="${i}"]:not(:disabled)`);(b||c.querySelector('.ttl')).focus({preventScroll:true})}
 }
 /* Search: apps, sections, records and actions. One index, two surfaces: the Home bar (results inline on the page,
-   across every app) and the panel at Z 2 over the scrim (top-bar field or ⌘K anywhere else), scoped to the app it was
-   opened in until its chip is removed. Picking a result is one move: a single push
+   across every app) and the panel at Z 2 over the scrim (top-bar field or ⌘K anywhere else), which starts with the app
+   it was opened in and lists other apps' matches after them, until its chip is removed. Picking a result is one move: a single push
    inside the app, or a single plane change into another app that lands on the result. An action opens its confirm there. */
 const SIX=[];
 APPS.filter(a=>a.id).forEach(a=>{
@@ -732,34 +735,43 @@ for(const key in Z){const[app,name]=key.split(':'),a=APPS.find(x=>x.id===app);
   })}
 SIX.forEach(e=>e.k=e.k.toLowerCase());
 const GL={Apps:3,Sections:5,Records:5,Actions:5};
-function find(q,scope){
-  const toks=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const pool=scope?SIX.filter(e=>e.go.app===scope&&e.g!=='Apps'):SIX;
-  if(!toks.length){if(!scope)return SIX.filter(e=>e.g==='Apps').map(e=>({e,g:'Jump to'}));const jt=pool.filter(e=>e.g==='Sections');return(jt.length?jt:pool.slice(0,5)).map(e=>({e,g:'Jump to'}))}
-  const out=[];
-  pool.forEach((e,o)=>{const t=e.t().toLowerCase(),w=e.k.split(/[^a-z0-9]+/);let sc=0;
-    for(const tk of toks){const num=/^\d+$/.test(tk);if(num?!w.includes(tk):!e.k.includes(tk))return;if(w.some(x=>x.startsWith(tk)))sc+=2;if(t.includes(tk))sc+=2}
-    const ql=toks.join(' ');if(t===ql)sc+=20;else if(t.startsWith(ql))sc+=8;
-    out.push({e,sc,o})});
-  /* groups keep their own order inside, and the group with the best match comes first */
-  const gs=['Apps','Sections','Records','Actions'].map((g,gi)=>({g,gi,r:out.filter(r=>r.e.g===g).sort((a,b)=>b.sc-a.sc||a.o-b.o).slice(0,GL[g])})).filter(x=>x.r.length);
+function score(e,o,toks){const t=e.t().toLowerCase(),w=e.k.split(/[^a-z0-9]+/);let sc=0;
+  for(const tk of toks){const num=/^\d+$/.test(tk);if(num?!w.includes(tk):!e.k.includes(tk))return null;if(w.some(x=>x.startsWith(tk)))sc+=2;if(t.includes(tk))sc+=2}
+  const ql=toks.join(' ');if(t===ql)sc+=20;else if(t.startsWith(ql))sc+=8;
+  return{e,sc,o}}
+/* groups keep their own order inside, and the group with the best match comes first */
+function grouped(rs){
+  const gs=['Apps','Sections','Records','Actions'].map((g,gi)=>({g,gi,r:rs.filter(r=>r.e.g===g).sort((a,b)=>b.sc-a.sc||a.o-b.o).slice(0,GL[g])})).filter(x=>x.r.length);
   gs.sort((a,b)=>b.r[0].sc-a.r[0].sc||a.gi-b.gi);
   return gs.flatMap(x=>x.r.map(r=>({e:r.e,g:x.g})));
+}
+/* With a scope, the app search was opened in comes first; matches anywhere else follow as secondary results */
+const SOUT=6;
+function find(q,scope){
+  const toks=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(!scope){if(!toks.length)return SIX.filter(e=>e.g==='Apps').map(e=>({e,g:'Jump to'}));return grouped(SIX.map((e,o)=>score(e,o,toks)).filter(Boolean))}
+  const inS=e=>e.go.app===scope&&e.g!=='Apps',self=e=>e.g==='Apps'&&e.go.app===scope;
+  if(!toks.length){const pool=SIX.filter(inS),jt=pool.filter(e=>e.g==='Sections');
+    return[...(jt.length?jt:pool.slice(0,5)).map(e=>({e,g:'Jump to'})),...SIX.filter(e=>e.g==='Apps'&&!self(e)).map(e=>({e,g:'Other apps',sec:true}))]}
+  const all=SIX.map((e,o)=>score(e,o,toks)).filter(Boolean);
+  const out=all.filter(r=>!inS(r.e)&&!self(r.e)).sort((a,b)=>b.sc-a.sc||a.o-b.o).slice(0,SOUT).map(r=>({e:r.e,g:'In other apps',sec:true}));
+  return[...grouped(all.filter(r=>inS(r.e))),...out];
 }
 let sOpen=false,sres=[],sact=0,sfrom='sq',spt=0,sScope=null;
 const appName=id=>(APPS.find(a=>a.id===id)||{}).name||'';
 const SALL='Search apps, sections, records, and actions';
-/* the panel searches the app it was opened in; Home's bar and a removed chip search every app */
+/* the panel starts with the app it was opened in; Home's bar and a removed chip rank every app alike */
 function setScope(id){sScope=id||null;const n=appName(sScope);$('sscope').hidden=!sScope;$('sscopet').textContent=n;const ph=sScope?`Search ${n}`:SALL;$('sq').placeholder=ph;$('sq').setAttribute('aria-label',ph)}
-function widen(){if(!sScope)return;const n=appName(sScope);setScope(null);typed('sq');$('sq').focus();ui('U',`Scope removed: search now covers every app, not only ${n}.`)}
+function widen(){if(!sScope)return;const n=appName(sScope);setScope(null);typed('sq');$('sq').focus();ui('U',`Scope removed: results from every app now rank alike, not ${n} first.`)}
 const zOn=()=>!!zs||sOpen;
 const SLIST={sq:'sr',hq:'hr'};
 let sPend=0;
 function runSearch(id){
   const inp=$(id),lst=$(SLIST[id]);clearTimeout(sPend);sPend=0;lst.removeAttribute('aria-busy');sfrom=id;sres=find(inp.value,id==='sq'?sScope:null);sact=0;
-  if(!sres.length){lst.innerHTML=`<div class="sempty">No matches for “${esc(inp.value.trim())}”${id==='sq'&&sScope?` in ${esc(appName(sScope))}. Remove the scope to search every app.`:'.'}</div>`;inp.removeAttribute('aria-activedescendant');return}
+  if(!sres.length){lst.innerHTML=`<div class="sempty">No matches for “${esc(inp.value.trim())}”.</div>`;inp.removeAttribute('aria-activedescendant');return}
   let h='',g='';
-  sres.forEach((r,n)=>{if(r.g!==g){g=r.g;h+=`<div class="sg" role="presentation">${esc(g.toUpperCase())}</div>`}
+  if(id==='sq'&&sScope&&inp.value.trim()&&!sres.some(r=>!r.sec))h+=`<div class="sempty sin">No matches in ${esc(appName(sScope))}.</div>`;
+  sres.forEach((r,n)=>{if(r.g!==g){g=r.g;h+=`<div class="sg${r.sec&&n?' out':''}" role="presentation">${esc(g.toUpperCase())}</div>`}
     const kind=r.e.g==='Apps'?'App':r.e.g==='Sections'?'Section':r.e.g==='Records'?'Record':'Action';
     h+=`<div class="so" role="option" id="${id}-o${n}" data-n="${n}" aria-selected="${n===sact}"><span class="sot"><b>${esc(r.e.t())}</b><small>${esc(r.e.u())}</small></span><span class="sok">${kind}${r.e.act?'<span class="zt">Z</span>':''}</span></div>`});
   lst.innerHTML=h;inp.setAttribute('aria-activedescendant',`${id}-o0`);
