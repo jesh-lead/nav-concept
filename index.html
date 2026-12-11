@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Spatial nav prototype</title>
-<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case Management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position, and its Loading switch makes every screen, app switch, search and confirm wait a set time: skeleton rows stand in for a screen's content, and a dot matrix loader shows in search and on the confirm button.">
+<meta name="claude:search" content="A clickable blockout prototype of an operations app shell with spatial navigation. A grid button opens an app menu that switches apps, each its own plane. Inside an app a translucent glass left nav floats one layer above the screens; it fades in and out like the app menu, and while it is dismissed, hovering the nav button or the left edge peeks it over the screen. Picking a section pushes it in from above or below, opening a row pushes the next screen in from the right and grows the breadcrumb, going back pushes in from the left, and confirm and error dialogs rise to the top layer over a scrim while the rest of the interface sinks back. Every confirmed action can be undone from the toast for a few seconds, and afterwards from its reverse action on the record. It opens on Home. Search covers apps, sections, records and actions: a bar on Home, and a panel over the scrim from the top bar or Command K everywhere else; picking a result lands on it in one move. Case management is its own app, opened from the app menu or the Assigned cases card on Home. A small map, hidden until the Map button shows it, gives the X, Y and Z position, and its Loading switch makes every screen, app switch, search and confirm wait a set time: skeleton rows stand in for a screen's content, and a dot matrix loader shows in search and on the confirm button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -860,7 +860,7 @@ stage.addEventListener('click',e=>{
   const hd=e.target.closest('.t-acc-head');if(hd&&pl().el.contains(hd)){const g=hd.closest('.ngrp');accSet(g,g.dataset.open!=='true');return}
   const t=e.target.closest('[data-prog],[data-go],[data-y],[data-z],[data-open]:not(.t-acc),.sw');if(!t||t.disabled||!pl().el.contains(t))return;
   if(t.classList.contains('sw'))back(0);
-  else if(t.dataset.open)switchApp(t.dataset.open,{focus:true,msg:'Home → Case Management: a new plane. It has no left nav; open a case to go deeper on X.'});
+  else if(t.dataset.open)switchApp(t.dataset.open,{focus:true,msg:'Home → Case management: a new plane. It has no left nav; open a case to go deeper on X.'});
   else if(t.dataset.prog)enterProg(t.dataset.prog);else if(t.dataset.go)deeper(t.dataset.go,t.dataset.s);
   else if(t.dataset.y!==undefined)navTo(+t.dataset.y);else openZ(t.dataset.z,+t.dataset.i,t.dataset.rev==='1');
 });
@@ -909,7 +909,7 @@ $('npl').addEventListener('click',e=>{const b=e.target.closest('.nit');if(!b)ret
 /* help: a tooltip on hover and focus, and a placeholder card on click */
 $('help').addEventListener('click',()=>helpMenu(!$('hp').classList.contains('on')));
 $('hp').addEventListener('click',e=>{if(e.target.closest('.hpl')){helpMenu(false);$('help').focus();toast('Placeholder: help content is not part of this prototype.')}});
-$('avb').addEventListener('click',()=>switchApp('me',{focus:true,msg:'Avatar → My Profile: a new plane. It has no left nav.'}));
+$('avb').addEventListener('click',()=>switchApp('me',{focus:true,msg:'Avatar → My profile: a new plane. It has no left nav.'}));
 $('sq').addEventListener('input',()=>typed('sq'));
 $('sq').addEventListener('keydown',searchKeys);
 $('hq').addEventListener('input',()=>homeResults(true,true));
